@@ -4,7 +4,7 @@
 
 # USBCD – Android tablet as a second monitor with speakers and webcam (USB-C, Windows 11)
 
-*Deutsche Version: [README.de.md](README.de.md)*
+*Deutsche Version: [README.de.md](README.de.md) · Guide en français : [README.fr.md](README.fr.md)*
 
 <p align="center">
   <a href="https://buymeacoffee.com/unusual_paper97"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" height="44" alt="Buy me a coffee"></a>
@@ -28,7 +28,7 @@ the tablet monitor again.
   <img src="docs/usbcd-connect.gif" width="100%" alt="Plugging in the tablet: Windows reports it as connected and a window is dragged onto the tablet screen">
 </p>
 
-Language: English or German – setup, Windows program and tablet app follow the respective system language.
+Language: English, German or French – setup, Windows program and tablet app follow the respective system language.
 
 ## Requirements
 
@@ -350,7 +350,7 @@ shows the changes of the installed version.
 | `max_fps` | `0` | 0 = tablet maximum |
 | `tablet_brightness` | `100` | tablet brightness in % |
 | `audio_enabled` | `true` | send sound |
-| `audio_device_rename` | `"USBCD Tablet Lautsprecher"` | name of the speaker in Windows (English Windows: "USBCD Tablet Speakers") |
+| `audio_device_rename` | `"USBCD Tablet Lautsprecher"` | name of the speaker in Windows (English Windows: "USBCD Tablet Speakers", French: "USBCD Tablette (haut-parleurs)") |
 | `auto_switch_audio` | `false` | make the tablet speakers the default output when connecting |
 | `volume_mode` | `"auto"` | `manual` / `off` if the Windows volume applies twice or not at all |
 | `hide_cable_output` | `true` | hide the recording side "CABLE Output" (programs then can't record the tablet sound as a microphone) |
@@ -511,12 +511,12 @@ android/    Android Studio project (Kotlin, no third-party libraries in the app)
             VideoDecoder, AudioPlayer (with audio clock drift correction), Proto, Auth, InputForwarder,
             InputQueue, SelfTest (self-test and last crash for the PC log)
             src/test: tests without a tablet (gradlew test)
-            res/values (English), res/values-de (German), adaptive icon with monochrome layer
+            res/values (English), res/values-de (German), res/values-fr (French), adaptive icon with monochrome layer
 host/       Rust: main (start, setup commands), devices (device detection, app installation),
             tray (menu), session (one connection), helper (service and access), auth (pairing),
             vdd, edid (display size for Windows), display, driver, video, still (lossless still images),
-            nal, audio, autostart, pcinfo, i18n, config, proto, adb, log, process, state, win (Windows building blocks)
-installer/  Setup bauen.cmd · build-installer.ps1 · USBCD.iss (de/en) · setup-helper.ps1 · diagnose.ps1
+            nal, audio, autostart, pcinfo, i18n (language), fr (French texts), config, proto, adb, log, process, state, win (Windows building blocks)
+installer/  Setup bauen.cmd · build-installer.ps1 · USBCD.iss (de/en/fr) · setup-helper.ps1 · diagnose.ps1
             · deps.lock.json (checksums) · info pages · THIRD-PARTY.txt
 .github/    Automatic checks (tests, clippy, app build), the device report template and the sponsor link
 ```
@@ -526,7 +526,8 @@ installer/  Setup bauen.cmd · build-installer.ps1 · USBCD.iss (de/en) · setup
 Bug reports and ideas are welcome as [issues](../../issues). If you tried USBCD with another tablet, there is a
 template for a [device report](../../issues/new?template=geraetebericht.yml). For bugs, `diagnose.txt` (Start menu →
 **USBCD – Diagnosis**) or `usbcd.log` helps – look through it before uploading in case it contains anything personal.
-Pull requests are welcome; all visible text exists in German and English.
+Pull requests are welcome; all visible text exists in German, English and French
+(Windows program: `tr("German", "English")` in the code, French in `host/src/fr.rs`; a test reports missing entries).
 
 If USBCD is useful to you and you want to say thanks, you can [buy me a coffee](https://buymeacoffee.com/unusual_paper97).
 Completely optional – bug reports and device reports help just as much.

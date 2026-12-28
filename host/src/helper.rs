@@ -87,7 +87,7 @@ pub enum Cmd {
     Speaker { hide_output: bool, name: String },
 }
 
-fn valid_name(n: &str) -> bool {
+pub fn valid_name(n: &str) -> bool {
     let len = n.chars().count();
     (1..=40).contains(&len)
         && n.chars()

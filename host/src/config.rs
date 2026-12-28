@@ -304,6 +304,12 @@ impl Config {
         ) {
             self.audio_device_rename = Config::default().audio_device_rename;
         }
+        // Französisch kam später dazu: bis dahin stand dort der englische Standardname
+        if crate::i18n::lang() == crate::i18n::Lang::Fr
+            && self.audio_device_rename == "USBCD Tablet Speakers"
+        {
+            self.audio_device_rename = Config::default().audio_device_rename;
+        }
         if !self.audio_device_match.iter().any(|m| m == "USBCD Tablet") {
             self.audio_device_match.insert(0, "USBCD Tablet".into());
         }

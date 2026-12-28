@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="waiting">En attente du PC…</string>
+    <string name="waiting_detail">Relier la tablette au PC en USB-C.\nLe débogage USB doit être activé.</string>
+    <string name="connected">Connecté</string>
+    <string name="starting">%1$s\nDémarrage de l’image…</string>
+    <string name="unsupported">Image non prise en charge</string>
+    <string name="unsupported_detail">Cette tablette ne peut pas décoder l’image du PC,
+même dans une résolution plus basse. Les détails sont dans le journal USBCD du PC.</string>
+    <string name="port_busy">Connexion bloquée</string>
+    <string name="port_busy_detail">Une autre application de cette tablette utilise la connexion USBCD.\nRien n’est affiché ni transmis. Vérifiez qu’il n’y a pas d’application inconnue\net redémarrez la tablette.</string>
+    <string name="stats_format">%1$.0f images/s · %2$.1f Mbit/s\nDécodage %3$.1f ms · USB %4$.1f ms\n%5$s</string>
+    <string name="stats_wait">Mesure…</string>
+    <string name="volume_level">Volume %1$d %%</string>
+    <string name="volume_muted">Muet</string>
+    <string name="dnd_permission">USBCD : autorisez l’accès à « Ne pas déranger » pour que les notifications ne couvrent pas l’écran.</string>
+    <string name="screen_title">Écran de cet appareil</string>
+    <string name="screen_close">Fermer</string>
+    <string name="screen_mirrored">Windows duplique l’affichage. Pour changer ces réglages, choisissez touche Windows + P → Étendre.</string>
+    <string name="screen_fixed">Cet appareil est l’écran principal dans Windows, sa position ne peut donc pas être changée ici.</string>
+    <string name="screen_tablet">Cet appareil</string>
+    <string name="screen_main">Principal</string>
+    <string name="screen_release">Relâcher pour accrocher</string>
+    <string name="screen_left_of">À gauche de l’écran %1$d</string>
+    <string name="screen_right_of">À droite de l’écran %1$d</string>
+    <string name="screen_above">Au-dessus de l’écran %1$d</string>
+    <string name="screen_below">En dessous de l’écran %1$d</string>
+    <string name="screen_align_top">aligné en haut</string>
+    <string name="screen_align_bottom">aligné en bas</string>
+    <string name="screen_align_left">aligné à gauche</string>
+    <string name="screen_align_right">aligné à droite</string>
+    <string name="screen_align_center">centré</string>
+    <string name="screen_resolution">Résolution</string>
+    <string name="screen_native">Native, la plus nette</string>
+    <string name="screen_lighter">Plus légère pour le PC, moins nette</string>
+    <string name="screen_scale">Échelle</string>
+    <string name="screen_scale_hint">Taille du texte et des fenêtres</string>
+    <string name="screen_brightness">Luminosité</string>
+    <string name="screen_lock">Toujours garder ce réglage</string>
+    <string name="screen_lock_on">Même si les autres écrans changent</string>
+    <string name="screen_lock_off">Windows peut déplacer cet écran</string>
+    <string name="screen_cancel">Annuler</string>
+    <string name="screen_apply">Appliquer</string>
+    <string name="screen_applied">Appliqué</string>
+    <string name="screen_trial_title">Garder cet affichage ?</string>
+    <string name="screen_trial_values">%1$d × %2$d, échelle %3$d %%</string>
+    <string name="screen_trial_time">Sans réponse, l’ancien réglage revient dans %1$d s.</string>
+    <string name="screen_trial_keep">Garder</string>
+    <string name="screen_trial_back">Revenir</string>
+    <string name="screen_notice">Régler l’écran de cet appareil</string>
+    <string name="screen_notice_values">%1$d × %2$d, échelle %3$d %%, luminosité %4$d %%</string>
+</resources>

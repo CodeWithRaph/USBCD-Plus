@@ -11,6 +11,7 @@ mod devices;
 mod display;
 mod driver;
 mod edid;
+mod fr;
 mod helper;
 mod i18n;
 mod input;
