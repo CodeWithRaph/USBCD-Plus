@@ -8,12 +8,14 @@ import kotlin.math.sin
 import kotlin.math.tan
 
 /**
- * Schickt Touch und S Pen an den PC (Format: host/src/input.rs).
+ * Schickt Touch, S Pen und Tastatur an den PC (Format: host/src/input.rs, keyboard.rs).
  * Gesendet wird in einem eigenen Thread – nie im UI-Thread.
  */
 class InputForwarder(private val send: (Int, ByteArray) -> Boolean) {
     @Volatile var enabled = true
     private val queue = InputQueue(2048)
+    /** Tastatur – dieselbe Warteschlange, damit z. B. Strg + Tippen in der Reihenfolge bleibt */
+    val keys = KeyForwarder(::post)
 
     init {
         Thread({

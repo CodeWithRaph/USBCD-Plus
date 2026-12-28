@@ -56,6 +56,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     @Volatile private var volumeKeys = false
     /** Sendet Lautstärketasten – nie im UI-Thread */
     private val keyOut = java.util.concurrent.Executors.newSingleThreadExecutor()
+    /** Tasten einer angeschlossenen Tastatur an den PC geben (Schalter im USBCD-Menü) */
+    private var keyboard = false
     private lateinit var volumePill: VolumePill
     private lateinit var dnd: TabletDnd
     private lateinit var screenPanel: ScreenPanel
@@ -121,7 +123,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         })
         screenPanel = ScreenPanel(this,
             send = { j -> keyOut.execute { server?.send(Proto.T_SCREEN_SET, j.toString().toByteArray()) } },
-            onBrightness = { pct -> setBrightness(pct / 100f) })
+            onBrightness = { pct -> setBrightness(pct / 100f) },
+            // ab jetzt gehören die Tasten dem Tablet: am PC nichts gedrückt lassen
+            onOpen = { input?.keys?.releaseAll() })
         root.addView(screenPanel.view, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
         loading.showWaiting()
@@ -229,7 +233,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean =
         forward(ev) || super.dispatchGenericMotionEvent(ev)
 
-    // --- Lautstärketasten → Windows-Lautstärke des Tablet-Lautsprechers ------------
+    // --- Tasten: Tastatur → PC, Lautstärketasten → Tablet-Lautsprecher in Windows ------
 
     override fun dispatchKeyEvent(ev: KeyEvent): Boolean {
         if (ev.keyCode == KeyEvent.KEYCODE_BACK && screenPanel.isOpen) {
@@ -240,7 +244,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             KeyEvent.KEYCODE_VOLUME_UP -> 1
             KeyEvent.KEYCODE_VOLUME_DOWN -> 2
             KeyEvent.KEYCODE_VOLUME_MUTE -> 3
-            else -> return super.dispatchKeyEvent(ev)
+            else -> {
+                val toPc = keyboard && showingVideo && !screenPanel.isOpen
+                return input?.keys?.handle(ev, toPc) == true || super.dispatchKeyEvent(ev)
+            }
         }
         // ohne Verbindung oder ausgeschaltet: normale Android-Lautstärke
         if (!volumeKeys || !streaming) return super.dispatchKeyEvent(ev)
@@ -437,6 +444,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             setBrightness(s.getDouble("brightness").toFloat().coerceIn(0.05f, 1f))
         }
         if (s.has("input")) input?.enabled = s.getBoolean("input")
+        if (s.has("keyboard")) keyboard = s.getBoolean("keyboard")
         if (s.has("stats")) showStats(s.getBoolean("stats"))
         if (s.has("volume_keys")) volumeKeys = s.getBoolean("volume_keys")
         if (s.has("dnd")) dnd.setWanted(s.getBoolean("dnd"))
@@ -495,7 +503,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) hideSystemBars()
+        if (hasFocus) hideSystemBars() else input?.keys?.releaseAll()
     }
 
     override fun onDestroy() {

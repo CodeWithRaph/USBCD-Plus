@@ -66,6 +66,7 @@ USBCD est une **icône dans la zone de notification** (parfois sous ^). Un clic 
 | Appareils | tous les appareils connus ; coche = utilisé comme écran, un clic change le choix |
 | Envoyer le son vers la tablette | transmission du son activée ou non |
 | Tactile et stylet sur la tablette | les doigts et le stylet commandent Windows (activé par défaut) |
+| Clavier de la tablette | un clavier branché à la tablette écrit dans Windows (activé par défaut), voir plus bas |
 | Pression du stylet | Douce · Linéaire (par défaut) · Ferme |
 | Bouton latéral du stylet | Clic droit (par défaut) · Gomme tant qu'elle est enfoncée |
 | Afficher les infos techniques sur la tablette | images/s, débit, temps de décodage et aller-retour USB (désactivé par défaut) |
@@ -119,6 +120,15 @@ le stylet la fournit, inclinaison. Les doigts touchent, glissent et font défile
 * Samsung ouvre *Air Command* avec le bouton du S Pen. Pour le réserver à Windows, désactivez-le dans les paramètres du
   S Pen de la tablette.
 
+**Clavier :** un clavier branché à la tablette (étui à contacts, Bluetooth) écrit dans Windows tant que l'image est
+affichée, dans la fenêtre active, quel que soit l'écran.
+* USBCD envoie la position de la touche, comme un clavier de PC. Le caractère dépend de la disposition choisie dans
+  **Windows** : prenez celle qui est imprimée sur les touches (Français pour un clavier AZERTY).
+* Android garde certaines touches pour lui : en général Windows/Recherche, Accueil, Alt + Tab et la luminosité.
+* Ctrl + Alt + Suppr et les fenêtres ouvertes avec des droits d'administrateur ne sont pas accessibles.
+* Le pavé tactile d'un clavier n'est pas encore pris en charge.
+* Une touche ne fait rien ? Si `usbcd.log` contient « Taste … ist unbekannt », signalez ce numéro.
+
 **Webcam :** activez *Caméra de la tablette comme webcam*, puis choisissez « USBCD Tablet Webcam » dans Teams, Discord,
 Zoom ou le navigateur. La caméra avant est utilisée, sauf autre choix sous *Caméra pour la webcam*. Elle ne fonctionne
 que lorsqu'une application l'utilise. La tablette demande une fois l'accès à la caméra. Image : 1280×720, jusqu'à
@@ -150,6 +160,7 @@ sont conservés.
 | `display_position` | – | retenu quand vous déplacez l'écran dans les paramètres de Windows ; supprimer la ligne = à droite de l'écran principal |
 | `screen` | – | pour chaque tablette, sous `[devices.….screen]` : résolution, échelle et position réglées sur la tablette, prioritaires sur `display_position` ; `locked = false` ou section supprimée = Windows décide |
 | `tablet_input` | `true` | le tactile et le stylet commandent Windows |
+| `tablet_keyboard` | `true` | le clavier de la tablette écrit dans Windows |
 | `pen_pressure` | `"linear"` | courbe de pression : `soft` / `linear` / `hard` |
 | `pen_button` | `"right_click"` | bouton latéral : `right_click` / `eraser` |
 | `show_stats` | `false` | infos techniques sur la tablette |
@@ -203,7 +214,7 @@ journaux sont supprimés. Il est demandé si VB-CABLE et l'application de la tab
 ## Sécurité et confidentialité
 
 * USBCD fonctionne sans droits d'administrateur. Le petit service « USBCD Helper » n'accepte que des commandes fixes.
-* L'image, le son, le tactile, le stylet et la webcam ne passent que par le câble USB. Il n'y a ni télémétrie, ni
+* L'image, le son, le tactile, le stylet, le clavier et la webcam ne passent que par le câble USB. Il n'y a ni télémétrie, ni
   publicité, ni compte. La seule connexion à Internet est la recherche de mises à jour sur GitHub.
 * Le débogage USB donne au PC connecté un accès étendu à la tablette. Ne choisissez « Toujours autoriser » que sur vos
   propres PC et révoquez les autres autorisations dans les options pour les développeurs.

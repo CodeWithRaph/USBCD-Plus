@@ -92,14 +92,18 @@ object SelfTest {
         check("eingabe") {
             var touch = false
             var stylus = false
+            // nur Hersteller-/Modellnummer: der Name kann persönlich sein („Annas Tastatur“)
+            val keyboards = mutableListOf<String>()
             for (id in InputDevice.getDeviceIds()) {
                 val d = InputDevice.getDevice(id) ?: continue
                 if (d.supportsSource(InputDevice.SOURCE_TOUCHSCREEN)) touch = true
                 if (d.supportsSource(InputDevice.SOURCE_STYLUS) ||
                     d.supportsSource(InputDevice.SOURCE_BLUETOOTH_STYLUS)
                 ) stylus = true
+                if (KeyForwarder.isKeyboard(d)) keyboards += "%04x:%04x".format(d.vendorId, d.productId)
             }
-            "Touch: " + (if (touch) "ja" else "nein") + ", Stift: " + if (stylus) "ja" else "nein"
+            "Touch: " + (if (touch) "ja" else "nein") + ", Stift: " + (if (stylus) "ja" else "nein") +
+                ", Tastatur: " + keyboards.joinToString().ifEmpty { "keine" }
         }
         CrashLog.peek(ctx)?.let { r.put("absturz", it) }
         return r

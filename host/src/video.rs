@@ -338,13 +338,14 @@ pub fn check_ffmpeg(path: &str) -> Result<bool> {
     Ok(s.contains("gfxcapture") && !s.to_lowercase().contains("unknown filter"))
 }
 
-/// Tablet-Einstellungen (Helligkeit, Touch, Info-Anzeige, „Nicht stören“, Lautstärketasten) senden.
+/// Tablet-Einstellungen (Helligkeit, Touch, Tastatur, Info-Anzeige, „Nicht stören“, Lautstärketasten) senden.
 pub fn send_settings(sock: &mut TcpStream) -> std::io::Result<()> {
     let c = crate::config::current();
     let b = c.tablet_brightness.clamp(5, 100) as f32 / 100.0;
     let j = serde_json::json!({
         "brightness": b,
         "input": c.tablet_input,
+        "keyboard": c.tablet_keyboard,
         "stats": c.show_stats,
         "dnd": c.tablet_dnd,
         // nur, wenn der Windows-Regler den Tablet-Ton auch wirklich beeinflusst

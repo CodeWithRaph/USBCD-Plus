@@ -160,7 +160,7 @@ adb. Tip: turn USB debugging off when you won't need USBCD for a while, and revo
 USBCD collects no data and sends nothing to the publisher or anyone else. There is no telemetry, no advertising and
 no account.
 
-* **Picture, sound, touch, pen and webcam** only travel over the USB cable between PC and tablet (via adb, only on
+* **Picture, sound, touch, pen, keyboard and webcam** only travel over the USB cable between PC and tablet (via adb, only on
   `127.0.0.1` on both sides). None of it goes to the internet, nothing is recorded.
 * **The only internet connection** is the [update check](#updates) on GitHub. Like any website visit, GitHub sees
   your IP address; GitHub's privacy statement applies to that. To turn it off: menu → *Check for updates
@@ -210,6 +210,7 @@ USBCD runs as an **icon in the notification area** (possibly under ^). Click it 
 | Devices | all known devices; check mark = use as screen, click toggles. New devices appear as “New: … – use as screen” |
 | Send sound to tablet | sound transmission on/off |
 | Touch and pen on the tablet | fingers and S Pen operate Windows on the tablet monitor (default: on) |
+| Tablet keyboard | a keyboard attached to the tablet types in Windows (default: on) – see below |
 | Pen pressure | Soft (little force needed) · Linear (default) · Firm (finer at light pressure) |
 | Pen side button | Right-click (default, also by clicking in the air) · Eraser while held |
 | Info overlay on the tablet | frames/s, data rate, decode time and USB round trip at the top left (default: off) |
@@ -272,6 +273,16 @@ pen is lifted.
     while hovering, never in the middle of a stroke.
 * Samsung opens "Air Command" when the S Pen button is pressed while hovering. If the button should only act in
   Windows, turn that off under *Settings → Advanced features → S Pen → Air Command*.
+
+**Keyboard:** a keyboard attached to the tablet (folio with pogo pins, Bluetooth) types in Windows while the picture is
+showing – in the window that has the focus, on any monitor.
+* USBCD sends the position of the key, like a PC keyboard. Which character appears is decided by the **Windows** keyboard
+  layout, so set Windows to the layout printed on the keys (e.g. French for AZERTY).
+* Android keeps some keys for itself and never passes them to apps: usually the Windows/Search key, Home, Alt + Tab and
+  brightness. Volume keys follow *Tablet volume buttons control the tablet speakers*.
+* Ctrl + Alt + Del and windows running with administrator rights cannot be operated, as with touch and pen.
+* A touchpad on the keyboard is not supported yet.
+* A key does nothing? If `usbcd.log` says "Taste … ist unbekannt", please report the number.
 
 **Screen settings on the tablet:** while the app is open, a silent notification stays in the tablet's notification
 shade and shows the current resolution, scale and brightness. It is hidden in full screen: swipe down from the top edge
@@ -346,6 +357,7 @@ shows the changes of the installed version.
 | `display_position` | – | remembered automatically when you move the tablet monitor in the Windows display settings; delete the line = back to "right of the main screen" |
 | `screen` | – | per tablet under `[devices.….screen]`: resolution, scale and position (set on the tablet, takes precedence over `display_position`); `locked = false` or deleting the section = Windows decides |
 | `tablet_input` | `true` | touch and S Pen control Windows (also in the menu) |
+| `tablet_keyboard` | `true` | the tablet's keyboard types in Windows (also in the menu) |
 | `pen_pressure` | `"linear"` | pressure curve of the S Pen: `soft` / `linear` / `hard` (also in the menu) |
 | `pen_button` | `"right_click"` | S Pen side button: `right_click` / `eraser` (also in the menu) |
 | `show_stats` | `false` | info overlay on the tablet (also in the menu) |

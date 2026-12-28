@@ -34,6 +34,8 @@ class ScreenPanel(
     private val send: (JSONObject) -> Unit,
     /** Helligkeit in Prozent sofort anwenden */
     private val onBrightness: (Int) -> Unit,
+    /** Einstellungen gehen auf – auch von selbst, wegen der Rückfrage */
+    private val onOpen: () -> Unit,
 ) {
     private val density = activity.resources.displayMetrics.density
     private var connected = false
@@ -113,8 +115,14 @@ class ScreenPanel(
 
     fun open() {
         if (isOpen) return
-        view.visibility = View.VISIBLE
+        show()
         reset()
+    }
+
+    private fun show() {
+        if (isOpen) return
+        view.visibility = View.VISIBLE
+        onOpen()
     }
 
     /** Schließt; ein nicht angewendeter Entwurf verfällt. */
@@ -147,7 +155,7 @@ class ScreenPanel(
         state = s
         applied = now
         if (!keep) draft = now
-        if (s.trial != null) view.visibility = View.VISIBLE
+        if (s.trial != null) show()
         fill()
     }
 
