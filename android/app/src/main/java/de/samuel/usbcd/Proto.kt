@@ -46,7 +46,7 @@ object Proto {
     const val T_CAM_LIST = 0x1B
     /** PC → Tablet: Bildschirme und Einstellungen des Tablet-Monitors (JSON, siehe ScreenState) */
     const val T_SCREEN = 0x1C
-    /** Tablet → PC: Tablet-Monitor einstellen (JSON {open,size,scale,pos,locked,brightness}) */
+    /** Tablet → PC: Tablet-Monitor einstellen (JSON {size,scale,pos,locked,keep,brightness}) */
     const val T_SCREEN_SET = 0x1D
 
     const val VF_KEY = 1

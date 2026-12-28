@@ -20,9 +20,11 @@ import android.os.Build
 class ScreenNotice(private val activity: Activity) {
     private val nm = activity.getSystemService(NotificationManager::class.java)
 
+    private var shown = ""
+
     /** Ab Android 14 lassen sich auch dauerhafte Benachrichtigungen wegwischen → neu zeigen. */
     private val dismissed = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = show()
+        override fun onReceive(context: Context, intent: Intent) = post()
     }
 
     init {
@@ -43,7 +45,19 @@ class ScreenNotice(private val activity: Activity) {
     fun needsPermission(): Boolean = Build.VERSION.SDK_INT >= 33 &&
         activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
 
-    fun show() {
+    /** Aktuelle Werte in der Benachrichtigung; null = nicht verbunden. */
+    fun show(s: ScreenState?) {
+        val text = if (s == null) {
+            activity.getString(R.string.waiting)
+        } else {
+            activity.getString(R.string.screen_notice_values, s.tablet.w, s.tablet.h, s.scale, s.brightness)
+        }
+        if (text == shown) return
+        shown = text
+        post()
+    }
+
+    private fun post() {
         if (needsPermission()) return
         val open = PendingIntent.getActivity(
             activity, 0,
@@ -60,7 +74,8 @@ class ScreenNotice(private val activity: Activity) {
             Notification.Builder(activity, CHANNEL)
                 .setSmallIcon(R.drawable.ic_launcher_monochrome)
                 .setContentTitle(activity.getString(R.string.screen_notice))
-                .setContentText(activity.getString(R.string.screen_notice_detail))
+                .setContentText(shown)
+                .setOnlyAlertOnce(true)
                 .setContentIntent(open)
                 .setDeleteIntent(gone)
                 .setOngoing(true)

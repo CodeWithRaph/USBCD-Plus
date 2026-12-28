@@ -596,7 +596,7 @@ fn send_side_messages(
             failed = Some(e);
         }
     }
-    // Bildschirm-Einstellungen auf dem Tablet offen: neuer Stand
+    // Stand des Tablet-Monitors für die Einstellungen auf dem Tablet
     if let Some(v) = crate::screen::take_report() {
         if let Err(e) = crate::proto::write_frame(sock, crate::proto::T_SCREEN, v.as_bytes()) {
             failed = Some(e);

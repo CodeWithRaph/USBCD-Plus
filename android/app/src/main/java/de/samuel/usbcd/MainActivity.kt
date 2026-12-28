@@ -147,6 +147,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                     streaming = connected
                     dnd.setActive(connected)
                     screenPanel.setConnected(connected)
+                    notice.show(screenPanel.state)
                     if (connected) {
                         unsupportedShown = false
                         loading.showConnecting(info)
@@ -159,7 +160,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             onBlocked = { blocked -> runOnUiThread { if (blocked) loading.showBlocked() else loading.showWaiting() } },
             onCamera = { j -> camera?.control(j) },
             onVolume = { j -> runOnUiThread { showVolume(j) } },
-            onScreen = { j -> runOnUiThread { screenPanel.onState(j) } },
+            onScreen = { j ->
+                runOnUiThread {
+                    screenPanel.onState(j)
+                    notice.show(screenPanel.state)
+                }
+            },
             onUnsupported = { runOnUiThread { showUnsupported() } },
             onStill = { data, gen -> showStill(data, gen) },
             onStillHide = { runOnUiThread { hideStill() } },
@@ -183,7 +189,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             askingNotice = true
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTICE)
         }
-        notice.show()
+        notice.show(null)
         if (savedInstanceState == null) openPanelFrom(intent)
     }
 
@@ -227,7 +233,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     override fun dispatchKeyEvent(ev: KeyEvent): Boolean {
         if (ev.keyCode == KeyEvent.KEYCODE_BACK && screenPanel.isOpen) {
-            if (ev.action == KeyEvent.ACTION_UP) screenPanel.close()
+            if (ev.action == KeyEvent.ACTION_UP) screenPanel.back()
             return true
         }
         val key = when (ev.keyCode) {
@@ -386,7 +392,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             camera?.onPermissionResult(grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED)
         } else if (requestCode == REQ_NOTICE) {
             askingNotice = false
-            notice.show()
+            notice.show(screenPanel.state)
             if (cameraWaiting) {
                 cameraWaiting = false
                 askCamera()
@@ -497,7 +503,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         ui.removeCallbacks(hidePill)
         dnd.release()
         notice.release()
-        screenPanel.release()
         keyOut.shutdown()
         stillDecode.shutdown()
         server?.stop()

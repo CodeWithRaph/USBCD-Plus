@@ -13,9 +13,13 @@ import android.view.View
 
 /**
  * Anordnung der Bildschirme wie in den Windows-Anzeigeeinstellungen. Nur das Tablet lässt sich
- * ziehen; wo es einrastet, entscheidet der PC und meldet es mit dem nächsten [ScreenState].
+ * ziehen; [onDrop] bekommt die losgelassene Stelle in Desktop-Pixeln.
  */
-class ScreenMap(context: Context, private val onDrop: (x: Int, y: Int) -> Unit) : View(context) {
+class ScreenMap(
+    context: Context,
+    private val onDrag: () -> Unit,
+    private val onDrop: (x: Int, y: Int) -> Unit,
+) : View(context) {
     private val density = resources.displayMetrics.density
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textSize = android.util.TypedValue.applyDimension(
@@ -27,6 +31,7 @@ class ScreenMap(context: Context, private val onDrop: (x: Int, y: Int) -> Unit) 
     }
     private val box = RectF()
     private var state: ScreenState? = null
+    private var tablet = DesktopRect(0, 0, 0, 0)
     private var fit: MapFit? = null
     /** Tablet in Ansichts-Pixeln */
     private val tile = RectF()
@@ -34,8 +39,10 @@ class ScreenMap(context: Context, private val onDrop: (x: Int, y: Int) -> Unit) 
     private var grabX = 0f
     private var grabY = 0f
 
-    fun show(s: ScreenState?) {
+    /** [tablet]: Lage laut Entwurf */
+    fun show(s: ScreenState?, tablet: DesktopRect?) {
         state = s
+        if (tablet != null) this.tablet = tablet
         if (!dragging) layoutTiles()
     }
 
@@ -44,8 +51,8 @@ class ScreenMap(context: Context, private val onDrop: (x: Int, y: Int) -> Unit) 
         fit = if (s == null || width == 0 || height == 0) {
             null
         } else {
-            MapFit(s.screens.map { it.rect } + s.tablet, width.toFloat(), height.toFloat()).also {
-                toView(it, s.tablet, tile)
+            MapFit(s.screens.map { it.rect } + tablet, width.toFloat(), height.toFloat()).also {
+                toView(it, tablet, tile)
             }
         }
         invalidate()
@@ -62,20 +69,20 @@ class ScreenMap(context: Context, private val onDrop: (x: Int, y: Int) -> Unit) 
     override fun onDraw(canvas: Canvas) {
         val s = state ?: return
         val f = fit ?: return
-        for (p in s.screens) {
+        s.screens.forEachIndexed { i, p ->
             toView(f, p.rect, box)
-            val name = p.name.ifEmpty { context.getString(if (p.main) R.string.screen_main else R.string.screen_other) }
-            drawTile(canvas, box, Color.rgb(0x4A, 0x4A, 0x4A), Color.rgb(0xF1, 0xF1, 0xF1), name)
+            val name = p.name.ifEmpty { if (p.main) context.getString(R.string.screen_main) else "" }
+            drawTile(canvas, box, Color.rgb(0x4A, 0x4A, 0x4A), Color.rgb(0xF1, 0xF1, 0xF1), "${i + 1}", name)
         }
         if (!s.mirrored) {
             drawTile(
                 canvas, tile, Color.rgb(0xFF, 0xC9, 0x6C), Color.rgb(0x1F, 0x1F, 0x1F),
-                context.getString(R.string.screen_tablet),
+                "", context.getString(R.string.screen_tablet),
             )
         }
     }
 
-    private fun drawTile(canvas: Canvas, r: RectF, color: Int, text: Int, name: String) {
+    private fun drawTile(canvas: Canvas, r: RectF, color: Int, text: Int, number: String, name: String) {
         val gap = 1.5f * density
         val corner = 6f * density
         fill.color = color
@@ -86,7 +93,15 @@ class ScreenMap(context: Context, private val onDrop: (x: Int, y: Int) -> Unit) 
         label.textSize = textSize
         label.textSize = (textSize * room / label.measureText(name)).coerceIn(textSize * 0.7f, textSize)
         val shown = TextUtils.ellipsize(name, label, room, TextUtils.TruncateAt.END)
-        canvas.drawText(shown.toString(), r.centerX(), r.centerY() - (label.ascent() + label.descent()) / 2f, label)
+        val middle = r.centerY() - (label.ascent() + label.descent()) / 2f
+        if (number.isEmpty() || name.isEmpty()) {
+            if (name.isEmpty()) label.textSize = textSize * 1.4f
+            canvas.drawText(if (name.isEmpty()) number else shown.toString(), r.centerX(), middle, label)
+        } else {
+            canvas.drawText(shown.toString(), r.centerX(), middle + textSize * 0.75f, label)
+            label.textSize = textSize * 1.4f
+            canvas.drawText(number, r.centerX(), middle - textSize * 0.5f, label)
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -102,6 +117,7 @@ class ScreenMap(context: Context, private val onDrop: (x: Int, y: Int) -> Unit) 
                 dragging = true
                 grabX = ev.x - tile.left
                 grabY = ev.y - tile.top
+                onDrag()
             }
             MotionEvent.ACTION_MOVE -> if (dragging) {
                 // Mitte bleibt in der Ansicht, damit das Tablet erreichbar bleibt
@@ -118,7 +134,7 @@ class ScreenMap(context: Context, private val onDrop: (x: Int, y: Int) -> Unit) 
             }
             MotionEvent.ACTION_CANCEL -> if (dragging) {
                 dragging = false
-                layoutTiles()
+                fit?.let { onDrop(tablet.x, tablet.y) }
             }
         }
         return true

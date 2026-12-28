@@ -21,6 +21,10 @@ data class ScreenState(
     val scale: Int,
     val recommended: Int,
     val locked: Boolean,
+    /** für dieses Tablet schon einmal eingestellt */
+    val saved: Boolean,
+    /** neue Anzeige auf Probe: Sekunden, bis die alte zurückkommt; null = keine Rückfrage */
+    val trial: Int?,
     val brightness: Int,
 ) {
     companion object {
@@ -43,6 +47,8 @@ data class ScreenState(
                 scale = j.optInt("scale"),
                 recommended = j.optInt("recommended"),
                 locked = j.optBoolean("locked"),
+                saved = j.optBoolean("saved"),
+                trial = if (j.isNull("trial")) null else j.getInt("trial"),
                 brightness = j.optInt("brightness", 100),
             )
         }

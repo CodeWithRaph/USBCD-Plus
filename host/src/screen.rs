@@ -11,7 +11,7 @@ use crate::display::{self, Placement, Scale, Screen, VirtualDisplay};
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Seite des Nachbarn, an der das Tablet liegt.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -259,12 +259,12 @@ pub fn take_resized(size: (u32, u32)) -> bool {
 
 // --- Nachrichten vom und zum Tablet -----------------------------------------------------
 
-/// Einstellung vom Tablet (T_SCREEN_SET); jede Nachricht setzt nur einzelne Felder.
+/// Einstellung vom Tablet (T_SCREEN_SET); nur die geänderten Felder sind gesetzt.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 #[serde(default)]
 struct Command {
-    /// Einstellungen auf dem Tablet geöffnet bzw. geschlossen
-    open: Option<bool>,
+    /// Antwort auf „Diese Anzeige behalten?“ (siehe `Trial`)
+    keep: Option<bool>,
     size: Option<(u32, u32)>,
     scale: Option<u32>,
     /// losgelassene Stelle (Desktop-Pixel, linke obere Ecke)
@@ -306,12 +306,11 @@ pub fn take_report() -> Option<String> {
 }
 
 fn report_json(
-    me: &Screen,
-    others: &[Screen],
-    mirrored: bool,
+    (me, others, mirrored): (&Screen, &[Screen], bool),
     scale: Option<&Scale>,
     tablet: (u32, u32, u32),
-    locked: bool,
+    preset: Option<&ScreenPreset>,
+    trial_left: Option<u64>,
     brightness: u32,
 ) -> String {
     let rect = |p: &Placement| serde_json::json!([p.x, p.y, p.width, p.height]);
@@ -330,7 +329,11 @@ fn report_json(
         "scales": scale.map(|s| s.offered.clone()).unwrap_or_default(),
         "scale": scale.map_or(0, |s| s.current),
         "recommended": scale.map_or(0, |s| s.recommended),
-        "locked": locked,
+        // noch nie eingestellt: Vorschlag „immer beibehalten“
+        "locked": preset.is_none_or(|p| p.locked),
+        "saved": preset.is_some(),
+        // Sekunden, bis ohne Antwort die alte Einstellung zurückkommt
+        "trial": trial_left,
         "brightness": brightness,
     })
     .to_string()
@@ -351,11 +354,22 @@ const MAX_TRIES: u32 = 3;
 /// Übrige Bildschirme (Kennung, Größe) und Voreinstellung.
 type Setup = (Vec<(String, u32, u32)>, ScreenPreset);
 
+/// Bedenkzeit nach einer neuen Auflösung oder Skalierung.
+const TRIAL: Duration = Duration::from_secs(15);
+
+/// Neue Auflösung oder Skalierung auf Probe: gespeichert wird erst, wenn das Tablet „behalten“
+/// meldet. Sonst kommt nach `TRIAL` die alte zurück – auch wenn das Tablet gar kein Bild zeigt.
+struct Trial {
+    preset: ScreenPreset,
+    before: ScreenPreset,
+    until: Instant,
+}
+
 struct State {
     serial: String,
     vd: VirtualDisplay,
     tablet: (u32, u32, u32),
-    open: bool,
+    trial: Option<Trial>,
     sent: String,
     /// letzte Beobachtung: erst eingreifen, wenn sich nichts mehr bewegt
     seen: Option<(Vec<Screen>, Option<Scale>)>,
@@ -376,7 +390,7 @@ impl Keeper {
             serial: serial.to_string(),
             vd,
             tablet,
-            open: false,
+            trial: None,
             sent: String::new(),
             seen: None,
             env: None,
@@ -398,11 +412,17 @@ impl Keeper {
                     st.sent.clear(); // Tablet wartet auf eine Antwort, auch wenn nichts anders ist
                     st.report();
                 }
+                if st.trial.as_ref().is_some_and(|t| Instant::now() >= t.until) {
+                    crate::log!("Neue Anzeige nicht bestätigt – zurück zur vorherigen");
+                    st.end_trial(false);
+                }
                 if tick.is_multiple_of(10) {
                     st.enforce();
                     st.report();
                 }
             }
+            // Verbindung endet ohne Antwort: ebenfalls zurück
+            st.end_trial(false);
         });
         Keeper { stop }
     }
@@ -430,8 +450,8 @@ impl State {
     }
 
     fn command(&mut self, c: &Command) {
-        if let Some(open) = c.open {
-            self.open = open;
+        if let Some(keep) = c.keep {
+            self.end_trial(keep);
         }
         if let Some(b) = c.brightness {
             // das Tablet hat sie schon selbst übernommen
@@ -443,22 +463,50 @@ impl State {
         let Some((me, others, mirrored)) = self.screens() else {
             return;
         };
-        if mirrored {
+        if mirrored || self.trial.is_some() {
             return;
         }
-        let saved = preset_of(&self.serial);
-        let Some(next) = next_preset(saved, c, &me, &others, self.tablet, || {
-            display::scale_of(&self.vd.device_name).map(|s| s.current)
-        }) else {
+        let scale = display::scale_of(&self.vd.device_name).map(|s| s.current);
+        let before = base_preset(preset_of(&self.serial), &me, &others, scale);
+        let Some(next) = next_preset(before.clone(), c, &me, &others, self.tablet) else {
             return;
         };
-        self.store(&next);
+        if needs_trial(&next, &before, &me) {
+            self.trial = Some(Trial {
+                preset: next.clone(),
+                before,
+                until: Instant::now() + TRIAL,
+            });
+        } else {
+            self.store(&next);
+        }
         apply(&self.vd, self.tablet, &next);
         self.seen = None;
     }
 
+    fn end_trial(&mut self, keep: bool) {
+        let Some(t) = self.trial.take() else {
+            return;
+        };
+        if keep {
+            self.store(&t.preset);
+        } else {
+            apply(&self.vd, self.tablet, &t.before);
+        }
+        self.seen = None;
+        self.sent.clear();
+    }
+
+    /// Was gerade durchgesetzt wird: die Anzeige auf Probe, sonst die gespeicherte.
+    fn enforced(&self) -> Option<ScreenPreset> {
+        match &self.trial {
+            Some(t) => Some(t.preset.clone()).filter(|p| p.locked),
+            None => locked_preset(&self.serial),
+        }
+    }
+
     fn enforce(&mut self) {
-        let Some(p) = locked_preset(&self.serial) else {
+        let Some(p) = self.enforced() else {
             self.seen = None;
             return;
         };
@@ -502,19 +550,24 @@ impl State {
     }
 
     fn report(&mut self) {
-        if !self.open {
-            return;
-        }
         let Some((me, others, mirrored)) = self.screens() else {
             return;
         };
         let j = report_json(
-            &me,
-            &others,
-            mirrored,
+            (&me, &others, mirrored),
             display::scale_of(&self.vd.device_name).as_ref(),
             self.tablet,
-            locked_preset(&self.serial).is_some(),
+            self.trial
+                .as_ref()
+                .map(|t| t.preset.clone())
+                .or_else(|| preset_of(&self.serial))
+                .as_ref(),
+            self.trial.as_ref().map(|t| {
+                t.until
+                    .saturating_duration_since(Instant::now())
+                    .as_millis()
+                    .div_ceil(1000) as u64
+            }),
             crate::config::current().tablet_brightness.clamp(5, 100),
         );
         if j != self.sent {
@@ -543,32 +596,45 @@ fn deviates(
             .unwrap_or(false)
 }
 
-/// Voreinstellung nach einer Einstellung vom Tablet; None = nichts zu tun. Grundlage ist die
-/// durchgesetzte Voreinstellung, sonst der jetzige Stand in Windows. Die erste Einstellung
-/// legt sie an und setzt sie gleich fest.
-fn next_preset(
+/// Ausgangspunkt für Änderungen: die durchgesetzte Voreinstellung, sonst der jetzige Stand in
+/// Windows. Beim ersten Mal wird sie gleich festgesetzt.
+fn base_preset(
     saved: Option<ScreenPreset>,
-    c: &Command,
     me: &Screen,
     others: &[Screen],
-    tablet: (u32, u32, u32),
-    scale: impl FnOnce() -> Option<u32>,
-) -> Option<ScreenPreset> {
-    let was_locked = saved.as_ref().map(|p| p.locked);
-    let mut p = match saved {
+    scale: Option<u32>,
+) -> ScreenPreset {
+    let locked = saved.as_ref().is_none_or(|p| p.locked);
+    match saved {
         Some(p) if p.locked => p,
         _ => ScreenPreset {
-            locked: was_locked.unwrap_or(true),
+            locked,
             width: me.place.width,
             height: me.place.height,
-            scale: scale(),
+            scale,
             position: if me.primary {
                 None
             } else {
                 snap_exact(me, others)
             },
         },
-    };
+    }
+}
+
+/// Ändert sich die Auflösung oder Skalierung, könnte die Anzeige unbrauchbar werden → nachfragen.
+fn needs_trial(next: &ScreenPreset, before: &ScreenPreset, me: &Screen) -> bool {
+    (next.width, next.height) != (me.place.width, me.place.height)
+        || next.scale != before.scale
+}
+
+/// Voreinstellung nach einer Einstellung vom Tablet; None = nichts zu tun.
+fn next_preset(
+    mut p: ScreenPreset,
+    c: &Command,
+    me: &Screen,
+    others: &[Screen],
+    tablet: (u32, u32, u32),
+) -> Option<ScreenPreset> {
     let mut changed = false;
     if let Some(l) = c.locked {
         p.locked = l;
@@ -739,49 +805,67 @@ mod tests {
         assert_eq!(snap(0, 0, 2000, 1200, &[]), None);
     }
 
+    fn change(saved: Option<ScreenPreset>, json: &str, me: &Screen) -> Option<ScreenPreset> {
+        let s = [laptop()];
+        let c = parse(json.as_bytes()).unwrap();
+        next_preset(base_preset(saved, me, &s, Some(150)), &c, me, &s, TABLET)
+    }
+
     #[test]
     fn first_change_creates_locked_preset() {
         let me = screen("TAB", 1920, 30, 2000, 1200, false);
-        let c = parse(br#"{"scale":175}"#).unwrap();
-        let p = next_preset(None, &c, &me, &[laptop()], TABLET, || Some(150)).unwrap();
+        let p = change(None, r#"{"scale":175}"#, &me).unwrap();
         assert!(p.locked);
         assert_eq!((p.width, p.height, p.scale), (2000, 1200, Some(175)));
         let r = p.position.clone().unwrap();
         assert_eq!((r.side, r.offset), (Side::Right, 30));
 
         // festgesetzt: nur das Geänderte ändert sich, auch wenn Windows gerade abweicht
-        let c = parse(br#"{"size":[1600,960]}"#).unwrap();
         let elsewhere = screen("TAB", 0, -1200, 2000, 1200, false);
-        let q = next_preset(Some(p), &c, &elsewhere, &[laptop()], TABLET, || None).unwrap();
+        let q = change(Some(p), r#"{"size":[1600,960]}"#, &elsewhere).unwrap();
         assert_eq!((q.width, q.height, q.scale), (1600, 960, Some(175)));
         assert_eq!(q.position, Some(r));
 
         // ausgeschaltet bleibt ausgeschaltet, bis der Schalter wieder an ist
-        let off = parse(br#"{"locked":false}"#).unwrap();
-        let q = next_preset(Some(q), &off, &elsewhere, &[laptop()], TABLET, || None).unwrap();
+        let q = change(Some(q), r#"{"locked":false}"#, &elsewhere).unwrap();
         assert!(!q.locked);
-        let c = parse(br#"{"scale":100}"#).unwrap();
-        let q = next_preset(Some(q), &c, &elsewhere, &[laptop()], TABLET, || None).unwrap();
+        let q = change(Some(q), r#"{"scale":100}"#, &elsewhere).unwrap();
         assert!(!q.locked);
         assert_eq!(q.position.unwrap().side, Side::Above);
+    }
+
+    /// „Anwenden“ schickt alles auf einmal; die Lage gilt für die neue Größe.
+    #[test]
+    fn applies_everything_at_once() {
+        let me = screen("TAB", 1920, 0, 2000, 1200, false);
+        let j = r#"{"size":[1600,960],"scale":125,"pos":[-1600,120],"locked":true}"#;
+        let p = change(None, j, &me).unwrap();
+        assert_eq!((p.width, p.height, p.scale), (1600, 960, Some(125)));
+        let r = p.position.unwrap();
+        // unten bündig: 1080 - 960
+        assert_eq!((r.side, r.offset), (Side::Left, 120));
+    }
+
+    #[test]
+    fn asks_only_when_picture_changes() {
+        let me = screen("TAB", 1920, 0, 2000, 1200, false);
+        let before = base_preset(None, &me, &[laptop()], Some(150));
+        let ask = |j: &str| needs_trial(&change(None, j, &me).unwrap(), &before, &me);
+        assert!(ask(r#"{"size":[1600,960]}"#));
+        assert!(ask(r#"{"scale":175}"#));
+        assert!(!ask(r#"{"pos":[-2000,0],"locked":true}"#));
+        assert!(!ask(r#"{"locked":false}"#));
     }
 
     #[test]
     fn rejects_bad_commands() {
         let me = screen("TAB", 1920, 0, 2000, 1200, false);
-        for j in [r#"{"size":[1,1]}"#, r#"{"scale":133}"#, r#"{"open":true}"#] {
-            let c = parse(j.as_bytes()).unwrap();
-            assert_eq!(
-                next_preset(None, &c, &me, &[laptop()], TABLET, || None),
-                None
-            );
+        for j in [r#"{"size":[1,1]}"#, r#"{"scale":133}"#, r#"{"keep":true}"#] {
+            assert_eq!(change(None, j, &me), None);
         }
         assert_eq!(parse(b"kein json"), None);
         assert_eq!(parse(&vec![b' '; 2000]), None);
-        assert_eq!(
-            parse(br#"{"brightness":0}"#).unwrap().brightness,
-            Some(5)
-        );
+        assert_eq!(parse(br#"{"brightness":0}"#).unwrap().brightness, Some(5));
     }
 
     #[test]

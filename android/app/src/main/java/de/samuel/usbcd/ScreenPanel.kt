@@ -6,12 +6,11 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
-import android.os.Handler
-import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -23,7 +22,10 @@ import org.json.JSONObject
 /**
  * Einstellungen des Tablet-Monitors (aus der Benachrichtigung geöffnet): Lage, Auflösung,
  * Skalierung, Helligkeit. Liegt am rechten Rand über dem Bild, das dahinter weiterläuft.
- * Einstellen kann nur Windows – die Ansicht zeigt den Stand vom PC und schickt Änderungen hin.
+ *
+ * Geändert wird zuerst ein Entwurf; „Anwenden“ schickt ihn an den PC. Nur die Helligkeit wirkt
+ * sofort. Nach einer neuen Auflösung oder Skalierung fragt das Tablet, ob sie bleiben soll – die
+ * Zeit dafür läuft am PC (host/src/screen.rs), der auch ohne Antwort zurückstellt.
  */
 @SuppressLint("SetTextI18n")
 class ScreenPanel(
@@ -33,27 +35,30 @@ class ScreenPanel(
     /** Helligkeit in Prozent sofort anwenden */
     private val onBrightness: (Int) -> Unit,
 ) {
-    private val ui = Handler(Looper.getMainLooper())
     private val density = activity.resources.displayMetrics.density
     private var connected = false
-    private var state: ScreenState? = null
+    /** Stand in Windows; null = noch keiner vom PC */
+    var state: ScreenState? = null
+        private set
+    /** Stand in Windows als Entwurf – zum Vergleich mit [draft] */
+    private var applied: Draft? = null
+    private var draft: Draft? = null
     private var sliding = false
+    /** Darstellung wird gerade gefüllt: Schalter meldet keine Änderung */
+    private var filling = false
 
     val isOpen: Boolean get() = view.visibility == View.VISIBLE
 
-    private val map = ScreenMap(activity) { x, y -> send(JSONObject().put("pos", JSONArray().put(x).put(y))) }.apply {
-        background = rounded(SURFACE, 12)
-    }
-    private val hint = text(13f, MUTED)
-    private val sizes = LinearLayout(activity)
-    private val scaleText = text(16f, TEXT).apply { gravity = Gravity.CENTER }
-    private val smaller = button("−") { stepScale(-1) }.apply {
-        contentDescription = activity.getString(R.string.screen_scale_down)
-    }
-    private val larger = button("+") { stepScale(1) }.apply {
-        contentDescription = activity.getString(R.string.screen_scale_up)
-    }
-    private val brightnessText = text(16f, TEXT)
+    private val map = ScreenMap(
+        activity,
+        onDrag = { relation.setText(R.string.screen_release) },
+        onDrop = { x, y -> drop(x, y) },
+    ).apply { background = rounded(MAP, 16) }
+    private val relation = text(15f, TEXT)
+    private val sizeHint = text(13f, MUTED)
+    private val sizes = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+    private val scales = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+    private val brightnessText = text(15f, TEXT)
     private val brightness = SeekBar(activity).apply {
         min = 5
         max = 100
@@ -79,191 +84,266 @@ class ScreenPanel(
             }
         })
     }
+    private val lockHint = text(13f, MUTED)
     private val lock = Switch(activity).apply {
-        text = activity.getString(R.string.screen_lock)
-        textSize = 16f
-        typeface = Fonts.get(activity, 500)
-        setTextColor(TEXT)
-        minHeight = dp(48)
-        thumbTintList = ColorStateList(
-            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(ACCENT, Color.LTGRAY),
-        )
-        trackTintList = ColorStateList(
-            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(ACCENT, Color.GRAY),
-        )
-        setOnClickListener { send(JSONObject().put("locked", isChecked)) }
+        contentDescription = activity.getString(R.string.screen_lock)
+        thumbTintList = onOff(ACCENT, Color.LTGRAY)
+        trackTintList = onOff(ACCENT, Color.GRAY)
+        setOnCheckedChangeListener { _, on -> if (!filling) edit { it.copy(locked = on) } }
     }
+    private val cancel = pill(R.string.screen_cancel) { reset() }
+    private val confirm = pill(R.string.screen_apply) { applyDraft() }
     private val controls = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+    private val sheet: View = buildSheet()
+
+    private val trialText = text(17f, ACCENT)
+    private val trialTime = text(16f, TEXT)
+    private val dialog: View = buildDialog()
 
     /** Ganze Fläche: Tippen neben die Einstellungen schließt sie. */
-    val view: View = build()
+    val view: View = FrameLayout(activity).apply {
+        visibility = View.GONE
+        setOnClickListener { if (dialog.visibility != View.VISIBLE) close() }
+        val room = activity.resources.displayMetrics.widthPixels - dp(32)
+        addView(sheet, FrameLayout.LayoutParams(minOf(dp(464), room), -1, Gravity.END).apply {
+            setMargins(dp(16), dp(16), dp(16), dp(16))
+        })
+        addView(dialog, FrameLayout.LayoutParams(minOf(dp(480), room), -2, Gravity.CENTER))
+    }
 
     fun open() {
         if (isOpen) return
         view.visibility = View.VISIBLE
-        show(null)
-        if (connected) send(JSONObject().put("open", true))
+        reset()
     }
 
+    /** Schließt; ein nicht angewendeter Entwurf verfällt. */
     fun close() {
         if (!isOpen) return
         view.visibility = View.GONE
-        flushScale()
-        if (connected) send(JSONObject().put("open", false))
+        reset()
+    }
+
+    /** „Zurück“: bei der Rückfrage die alte Anzeige, sonst schließen. */
+    fun back() {
+        if (state?.trial != null) answer(false) else close()
     }
 
     /** Verbindung zum PC steht bzw. ist beendet (auch nach jedem Neustart der Übertragung). */
     fun setConnected(on: Boolean) {
-        if (on == connected) return
         connected = on
         if (!on) {
-            ui.removeCallbacks(sendScale)
-            show(null)
-        } else if (isOpen) {
-            send(JSONObject().put("open", true))
+            state = null
+            reset()
         }
     }
 
     fun onState(j: JSONObject) {
         if (!connected) return
-        show(ScreenState.parse(j))
-    }
-
-    fun release() = ui.removeCallbacks(sendScale)
-
-    private fun show(s: ScreenState?) {
+        val s = ScreenState.parse(j)
+        val now = Draft.of(s)
+        // eigene, noch nicht angewendete Änderungen behalten – außer der Aufbau ist ein anderer
+        val keep = draft != applied && state?.screens == s.screens && s.trial == null && !s.mirrored
         state = s
-        map.show(s)
-        val usable = s != null && !s.mirrored
-        setEnabled(controls, usable)
-        controls.alpha = if (usable) 1f else 0.4f
-        hint.text = activity.getString(
-            when {
-                s == null -> R.string.waiting
-                s.mirrored -> R.string.screen_mirrored
-                !s.movable -> R.string.screen_fixed
-                else -> R.string.screen_hint
-            }
-        )
-        showSizes(s, usable)
-        showScale()
-        if (s == null) return
-        lock.isChecked = s.locked
-        if (!sliding) brightness.progress = s.brightness
+        applied = now
+        if (!keep) draft = now
+        if (s.trial != null) view.visibility = View.VISIBLE
+        fill()
     }
 
-    private fun showSizes(s: ScreenState?, usable: Boolean) {
-        sizes.removeAllViews()
-        for ((w, h) in s?.modes ?: emptyList()) {
-            val on = s != null && s.tablet.w == w && s.tablet.h == h
-            val b = button("$w × $h") {
-                if (!on) send(JSONObject().put("size", JSONArray().put(w).put(h)))
-            }
-            b.textSize = 13f
-            b.isEnabled = usable
-            b.isSelected = on
-            if (on) {
-                b.background = rounded(ACCENT, 10)
-                b.setTextColor(DARK)
-            }
-            sizes.addView(b, LinearLayout.LayoutParams(0, dp(44), 1f).apply {
-                if (sizes.childCount > 0) leftMargin = dp(6)
-            })
-        }
+    // --- Entwurf -----------------------------------------------------------------------
+
+    private fun reset() {
+        applied = state?.let { Draft.of(it) }
+        draft = applied
+        fill()
     }
 
-    // --- Skalierung: mehrmals tippen, einmal senden -----------------------------------
-
-    /** gewählt, aber noch nicht gesendet */
-    private var pendingScale: Int? = null
-
-    private val sendScale = Runnable {
-        pendingScale?.let { send(JSONObject().put("scale", it)) }
-        pendingScale = null
+    private fun edit(change: (Draft) -> Draft) {
+        draft = draft?.let(change)
+        fill()
     }
 
-    private fun flushScale() {
-        ui.removeCallbacks(sendScale)
-        sendScale.run()
-    }
-
-    private fun stepScale(by: Int) {
+    private fun drop(x: Int, y: Int) {
         val s = state ?: return
-        val i = s.scales.indexOf(pendingScale ?: s.scale)
-        pendingScale = s.scales.getOrNull(i + by) ?: return
-        showScale()
-        ui.removeCallbacks(sendScale)
-        ui.postDelayed(sendScale, 500)
+        edit { d ->
+            val tile = DesktopRect(x, y, d.size.first, d.size.second)
+            d.copy(spot = Spot.nearest(tile, s.screens.map { it.rect }) ?: d.spot)
+        }
     }
 
-    private fun showScale() {
+    private fun applyDraft() {
+        val s = state ?: return
+        val d = draft ?: return
+        val from = applied ?: return
+        val j = JSONObject().put("locked", d.locked)
+        if (d.size != from.size) j.put("size", JSONArray().put(d.size.first).put(d.size.second))
+        if (d.scale != from.scale) j.put("scale", d.scale)
+        if (d.spot != from.spot) d.rect(s).let { j.put("pos", JSONArray().put(it.x).put(it.y)) }
+        send(j)
+        // ab jetzt gilt, was der PC meldet
+        applied = d
+        fill()
+    }
+
+    private fun answer(keep: Boolean) = send(JSONObject().put("keep", keep))
+
+    // --- Darstellung -------------------------------------------------------------------
+
+    private fun fill() {
         val s = state
-        if (s == null) pendingScale = null
-        val now = pendingScale ?: s?.scale ?: 0
-        scaleText.text = when {
-            now == 0 -> "–"
-            now == s?.recommended -> "$now %\n${activity.getString(R.string.screen_recommended)}"
-            else -> "$now %"
-        }
+        val d = draft
+        filling = true
         val usable = s != null && !s.mirrored
-        smaller.isEnabled = usable && now > (s?.scales?.firstOrNull() ?: 0)
-        larger.isEnabled = usable && now < (s?.scales?.lastOrNull() ?: 0)
-        smaller.alpha = if (smaller.isEnabled) 1f else 0.4f
-        larger.alpha = if (larger.isEnabled) 1f else 0.4f
+        map.show(s, if (s != null && d != null) d.rect(s) else null)
+        relation.text = relationText(s, d)
+        rows(sizes, s?.modes ?: emptyList(), 4, { it == d?.size }, { "${it.first} × ${it.second}" }) { m ->
+            edit { it.withSize(s!!, m) }
+        }
+        sizeHint.setText(if (s == null || d?.size == s.modes.firstOrNull()) R.string.screen_native else R.string.screen_lighter)
+        rows(scales, s?.scales ?: emptyList(), 6, { it == d?.scale }, { "$it %" }) { v -> edit { it.copy(scale = v) } }
+        if (d != null) lock.isChecked = d.locked
+        lockHint.setText(if (d?.locked != false) R.string.screen_lock_on else R.string.screen_lock_off)
+        if (s != null && !sliding) brightness.progress = s.brightness
+        setEnabled(controls, usable)
+        // der Grund, warum nichts geht, bleibt gut lesbar
+        for (i in 0 until controls.childCount) {
+            controls.getChildAt(i).let { it.alpha = if (usable || it === relation) 1f else 0.4f }
+        }
+
+        val changed = d != applied
+        // noch nie eingestellt: auch der jetzige Stand lässt sich festhalten
+        val canApply = usable && (changed || (s?.saved == false && d?.locked == true))
+        look(confirm, canApply, if (canApply) ACCENT else BUTTON, if (canApply) DARK else MUTED)
+        confirm.setText(if (usable && !canApply) R.string.screen_applied else R.string.screen_apply)
+        look(cancel, usable && changed, BUTTON, if (changed) TEXT else MUTED)
+
+        val left = s?.trial
+        dialog.visibility = if (left != null) View.VISIBLE else View.GONE
+        sheet.visibility = if (left != null) View.GONE else View.VISIBLE
+        if (s != null && left != null) {
+            trialText.text = activity.getString(R.string.screen_trial_values, s.tablet.w, s.tablet.h, s.scale)
+            trialTime.text = activity.getString(R.string.screen_trial_time, left)
+        }
+        filling = false
+    }
+
+    private fun relationText(s: ScreenState?, d: Draft?): String {
+        val spot = d?.spot
+        if (s == null) return activity.getString(R.string.waiting)
+        if (s.mirrored) return activity.getString(R.string.screen_mirrored)
+        if (!s.movable || spot == null) return activity.getString(R.string.screen_fixed)
+        val side = when (spot.side) {
+            Side.LEFT -> R.string.screen_left_of
+            Side.RIGHT -> R.string.screen_right_of
+            Side.ABOVE -> R.string.screen_above
+            Side.BELOW -> R.string.screen_below
+        }
+        val upright = spot.side == Side.LEFT || spot.side == Side.RIGHT
+        val align = when (spot.align(s.screens[spot.screen].rect, d.size.first, d.size.second)) {
+            Align.START -> if (upright) R.string.screen_align_top else R.string.screen_align_left
+            Align.CENTER -> R.string.screen_align_center
+            Align.END -> if (upright) R.string.screen_align_bottom else R.string.screen_align_right
+            Align.FREE -> null
+        }
+        val where = activity.getString(side, spot.screen + 1)
+        return if (align == null) where else "$where, ${activity.getString(align)}"
+    }
+
+    /** Auswahlknöpfe in Reihen zu [perRow]. */
+    private fun <T> rows(
+        into: LinearLayout, items: List<T>, perRow: Int, on: (T) -> Boolean, label: (T) -> String, pick: (T) -> Unit,
+    ) {
+        into.removeAllViews()
+        items.chunked(perRow).forEachIndexed { r, part ->
+            val row = LinearLayout(activity)
+            for (i in 0 until if (items.size > perRow) perRow else part.size) {
+                val item = part.getOrNull(i)
+                val v = if (item == null) View(activity) else button(label(item), 14f) { pick(item) }.apply {
+                    isSelected = on(item)
+                    if (isSelected) look(this, true, ACCENT, DARK, 12)
+                }
+                row.addView(v, LinearLayout.LayoutParams(0, dp(44), 1f).apply { if (i > 0) leftMargin = dp(6) })
+            }
+            into.addView(row, spaced(if (r > 0) 6 else 0))
+        }
     }
 
     // --- Aufbau ----------------------------------------------------------------------
 
-    private fun build(): View {
-        sizes.orientation = LinearLayout.HORIZONTAL
+    private fun buildSheet(): View {
         val head = LinearLayout(activity).apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(text(20f, TEXT, 600).apply { setText(R.string.screen_title) }, LinearLayout.LayoutParams(0, -2, 1f))
-            addView(button("✕") { close() }.apply {
+            addView(ImageView(activity).apply { setImageResource(R.drawable.logo) }, LinearLayout.LayoutParams(dp(40), dp(40)))
+            addView(
+                text(22f, TEXT).apply { setText(R.string.screen_title) },
+                LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(8) },
+            )
+            addView(button("✕", 16f) { close() }.apply {
                 contentDescription = activity.getString(R.string.screen_close)
+                look(this, true, BUTTON, TEXT, 24)
             }, LinearLayout.LayoutParams(dp(48), dp(48)))
         }
-        val scaleRow = LinearLayout(activity).apply {
+        val keep = LinearLayout(activity).apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(smaller, LinearLayout.LayoutParams(dp(56), dp(48)))
-            addView(scaleText, LinearLayout.LayoutParams(0, dp(48), 1f))
-            addView(larger, LinearLayout.LayoutParams(dp(56), dp(48)))
-        }
-        val brightHead = LinearLayout(activity).apply {
-            addView(section(R.string.screen_brightness), LinearLayout.LayoutParams(0, -2, 1f))
-            addView(brightnessText)
+            background = rounded(CARD, 16)
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            minimumHeight = dp(64)
+            addView(LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(text(16f, TEXT).apply { setText(R.string.screen_lock) })
+                addView(lockHint)
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(lock)
+            setOnClickListener { lock.toggle() }
         }
         controls.apply {
-            addView(map, LinearLayout.LayoutParams(-1, dp(210)))
-            addView(section(R.string.screen_resolution), spaced(18))
+            addView(map, LinearLayout.LayoutParams(-1, dp(208)))
+            addView(relation, spaced(8))
+            addView(section(R.string.screen_resolution, sizeHint), spaced(16))
             addView(sizes, spaced(8))
-            addView(section(R.string.screen_scale), spaced(18))
-            addView(scaleRow, spaced(8))
-            addView(brightHead, spaced(18))
-            addView(brightness, spaced(4).apply { height = dp(48) })
-            addView(lock, spaced(10))
-            addView(text(13f, MUTED).apply { setText(R.string.screen_lock_detail) })
+            addView(
+                section(R.string.screen_scale, text(13f, MUTED).apply { setText(R.string.screen_scale_hint) }), spaced(16),
+            )
+            addView(scales, spaced(8))
+            addView(section(R.string.screen_brightness, brightnessText), spaced(16))
+            addView(brightness, spaced(0).apply { height = dp(44) })
+            addView(keep, spaced(10))
         }
-        val column = LinearLayout(activity).apply {
+        val foot = LinearLayout(activity).apply {
+            addView(cancel, LinearLayout.LayoutParams(0, dp(48), 1f))
+            addView(confirm, LinearLayout.LayoutParams(0, dp(48), 1.6f).apply { leftMargin = dp(10) })
+        }
+        return LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(16), dp(24), dp(24))
-            addView(head)
-            addView(hint, spaced(0).apply { bottomMargin = dp(12) })
-            addView(controls)
-        }
-        val sheet = ScrollView(activity).apply {
-            background = rounded(DARK, 20)
+            background = rounded(DARK, 28)
             isClickable = true // Tippen auf die Fläche schließt nicht
-            addView(column)
-        }
-        return FrameLayout(activity).apply {
-            visibility = View.GONE
-            setOnClickListener { close() }
-            val width = minOf(dp(440), activity.resources.displayMetrics.widthPixels - dp(32))
-            addView(sheet, FrameLayout.LayoutParams(width, -2, Gravity.END or Gravity.CENTER_VERTICAL).apply {
-                setMargins(dp(16), dp(16), dp(16), dp(16))
+            setPadding(dp(20), dp(16), dp(20), dp(20))
+            addView(head)
+            addView(ScrollView(activity).apply { addView(controls) }, LinearLayout.LayoutParams(-1, 0, 1f).apply {
+                topMargin = dp(12)
+                bottomMargin = dp(12)
             })
+            addView(foot)
         }
+    }
+
+    private fun buildDialog(): View = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        visibility = View.GONE
+        background = rounded(DARK, 28)
+        isClickable = true
+        setPadding(dp(28), dp(28), dp(28), dp(28))
+        addView(text(26f, TEXT).apply { setText(R.string.screen_trial_title) })
+        addView(trialText, spaced(14))
+        addView(trialTime, spaced(14))
+        addView(LinearLayout(activity).apply {
+            addView(pill(R.string.screen_trial_back) { answer(false) }, LinearLayout.LayoutParams(0, dp(52), 1f))
+            addView(
+                pill(R.string.screen_trial_keep) { answer(true) }.apply { look(this, true, ACCENT, DARK) },
+                LinearLayout.LayoutParams(0, dp(52), 1.6f).apply { leftMargin = dp(10) },
+            )
+        }, spaced(24))
     }
 
     private fun setEnabled(v: View, on: Boolean) {
@@ -280,27 +360,44 @@ class ScreenPanel(
         setColor(color)
     }
 
-    private fun text(size: Float, color: Int, weight: Int = 500) = TextView(activity).apply {
-        typeface = Fonts.get(activity, weight)
+    private fun onOff(on: Int, off: Int) =
+        ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(on, off))
+
+    private fun text(size: Float, color: Int) = TextView(activity).apply {
+        typeface = Fonts.get(activity, 500)
         textSize = size
         setTextColor(color)
     }
 
-    private fun section(id: Int) = text(16f, TEXT).apply { setText(id) }
+    private fun section(id: Int, hint: View) = LinearLayout(activity).apply {
+        addView(text(16f, TEXT).apply { setText(id) }, LinearLayout.LayoutParams(0, -2, 1f))
+        addView(hint)
+    }
 
-    private fun button(label: String, onClick: () -> Unit) = text(18f, TEXT).apply {
+    private fun look(v: TextView, on: Boolean, color: Int, text: Int, radius: Int = 26) {
+        v.isEnabled = on
+        v.setTextColor(text)
+        v.background = RippleDrawable(ColorStateList.valueOf(Color.argb(60, 255, 255, 255)), rounded(color, radius), null)
+    }
+
+    private fun button(label: String, size: Float, onClick: () -> Unit) = text(size, TEXT).apply {
         text = label
         gravity = Gravity.CENTER
-        background = RippleDrawable(ColorStateList.valueOf(Color.argb(60, 255, 255, 255)), rounded(SURFACE, 10), null)
         isFocusable = true
+        look(this, true, BUTTON, TEXT, 12)
         setOnClickListener { onClick() }
     }
 
+    private fun pill(label: Int, onClick: () -> Unit) =
+        button(activity.getString(label), 16f, onClick).apply { look(this, true, BUTTON, TEXT) }
+
     private companion object {
         val DARK = Color.rgb(0x1F, 0x1F, 0x1F)
-        val SURFACE = Color.rgb(0x2E, 0x2E, 0x2E)
+        val MAP = Color.rgb(0x14, 0x14, 0x14)
+        val CARD = Color.rgb(0x2B, 0x2B, 0x2B)
+        val BUTTON = Color.rgb(0x33, 0x33, 0x33)
         val TEXT = Color.rgb(0xF1, 0xF1, 0xF1)
-        val MUTED = Color.rgb(0xB0, 0xB0, 0xB0)
+        val MUTED = Color.rgb(0xB8, 0xB8, 0xB8)
         val ACCENT = Color.rgb(0xFF, 0xC9, 0x6C)
     }
 }

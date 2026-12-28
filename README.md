@@ -274,12 +274,16 @@ pen is lifted.
   Windows, turn that off under *Settings → Advanced features → S Pen → Air Command*.
 
 **Screen settings on the tablet:** while the app is open, a silent notification stays in the tablet's notification
-shade. It is hidden in full screen: swipe down from the top edge and tap *USBCD is running*. The settings open next to
-the picture, which keeps running; tap beside them or go back to close them.
+shade and shows the current resolution, scale and brightness. It is hidden in full screen: swipe down from the top edge
+and tap *Adjust the tablet screen*. The settings open next to the picture, which keeps running; tap beside them or go
+back to close them.
 * **Position:** drag the tablet to where it stands next to your screens, as in the Windows display settings.
-* **Resolution, scale and brightness** apply immediately.
-* **Always keep this setup** (on after the first change): Windows remembers the arrangement separately for each
-  combination of screens. USBCD instead stores it for this tablet and restores it whenever Windows changes it, also
+* **Resolution and scale:** nothing changes until you tap *Apply*; *Cancel* discards your changes. After a new
+  resolution or scale the tablet asks *Keep this display?* – without an answer, the previous setup returns after 15
+  seconds.
+* **Brightness** applies immediately.
+* **Always keep this setup** (on by default): Windows remembers the arrangement separately for each
+  combination of screens. With *Apply*, USBCD stores it for this tablet instead and restores it whenever Windows changes it, also
   when the change was made in the Windows display settings. The position is stored relative to a neighbouring screen. If that
   screen is not connected, the same side of the main screen counts; if the spot is taken, the tablet moves further
   out. Other screens are never moved. Turn the switch off to let Windows decide again.

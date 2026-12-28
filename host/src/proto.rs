@@ -21,9 +21,8 @@
 //!   Tablet → PC  KEY_REQUEST – Tablet wartet auf ein Schlüsselbild
 //!   PC → Tablet  STILL   [Breite u32][Höhe u32][Format u8][Daten] – verlustfreies Standbild,
 //!                        liegt über dem Video bis zum nächsten Videobild (still.rs)
-//!   Tablet → PC  SCREEN_SET JSON {open,size,scale,pos,locked,brightness} – einzelne Felder (screen.rs)
-//!   PC → Tablet  SCREEN  JSON Bildschirme, Auflösungen, Skalierungen – solange die
-//!                        Einstellungen auf dem Tablet offen sind
+//!   Tablet → PC  SCREEN_SET JSON {size,scale,pos,locked,keep,brightness} – nur geänderte Felder (screen.rs)
+//!   PC → Tablet  SCREEN  JSON Bildschirme, Auflösung, Skalierung, Probezeit – bei jeder Änderung
 //! Audio-Verbindung (Port 27184):
 //!   PC → Tablet  AFMT    JSON {rate,channels}
 //!   PC → Tablet  PCM     16-Bit little-endian, verschachtelt
