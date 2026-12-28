@@ -58,6 +58,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private val keyOut = java.util.concurrent.Executors.newSingleThreadExecutor()
     private lateinit var volumePill: VolumePill
     private lateinit var dnd: TabletDnd
+    private lateinit var screenPanel: ScreenPanel
+    private lateinit var notice: ScreenNotice
+    /** Android zeigt nur eine Rückfrage gleichzeitig – die nach der Kamera wartet so lange */
+    private var askingNotice = false
+    private var cameraWaiting = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -114,6 +119,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         root.addView(volumePill, FrameLayout.LayoutParams(dp(280), dp(64), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
             topMargin = dp(24)
         })
+        screenPanel = ScreenPanel(this,
+            send = { j -> keyOut.execute { server?.send(Proto.T_SCREEN_SET, j.toString().toByteArray()) } },
+            onBrightness = { pct -> setBrightness(pct / 100f) })
+        root.addView(screenPanel.view, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
         loading.showWaiting()
 
@@ -137,6 +146,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 runOnUiThread {
                     streaming = connected
                     dnd.setActive(connected)
+                    screenPanel.setConnected(connected)
+                    notice.show(screenPanel.state)
                     if (connected) {
                         unsupportedShown = false
                         loading.showConnecting(info)
@@ -149,6 +160,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             onBlocked = { blocked -> runOnUiThread { if (blocked) loading.showBlocked() else loading.showWaiting() } },
             onCamera = { j -> camera?.control(j) },
             onVolume = { j -> runOnUiThread { showVolume(j) } },
+            onScreen = { j ->
+                runOnUiThread {
+                    screenPanel.onState(j)
+                    notice.show(screenPanel.state)
+                }
+            },
             onUnsupported = { runOnUiThread { showUnsupported() } },
             onStill = { data, gen -> showStill(data, gen) },
             onStillHide = { runOnUiThread { hideStill() } },
@@ -161,16 +178,46 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         camera = TabletCamera(
             this,
             send = { type, payload -> server?.send(type, payload) ?: false },
-            askPermission = { runOnUiThread { requestPermissions(arrayOf(Manifest.permission.CAMERA), REQ_CAMERA) } },
+            askPermission = { runOnUiThread { askCamera() } },
             displayRotation = { rotationDeg },
         )
         input = InputForwarder { type, payload -> server?.send(type, payload) ?: false }
+
+        notice = ScreenNotice(this)
+        if (Build.VERSION.SDK_INT >= 33 && notice.needsPermission()) {
+            // nach zweimaligem Ablehnen fragt Android von selbst nicht mehr
+            askingNotice = true
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTICE)
+        }
+        notice.show(null)
+        if (savedInstanceState == null) openPanelFrom(intent)
+    }
+
+    // --- Bildschirm-Einstellungen --------------------------------------------------
+
+    /** Benachrichtigung angetippt? */
+    private fun openPanelFrom(intent: android.content.Intent?) {
+        if (intent?.action == ScreenNotice.ACTION_OPEN) screenPanel.open()
+    }
+
+    private fun askCamera() {
+        if (askingNotice) {
+            cameraWaiting = true
+        } else {
+            requestPermissions(arrayOf(Manifest.permission.CAMERA), REQ_CAMERA)
+        }
+    }
+
+    private fun setBrightness(b: Float) {
+        getSharedPreferences("usbcd", MODE_PRIVATE).edit().putFloat("brightness", b).apply()
+        applyWindowSettings()
     }
 
     // --- Touch und S Pen → PC ---------------------------------------------------
 
     private fun forward(ev: MotionEvent): Boolean {
-        if (!showingVideo) return false
+        // offene Einstellungen: Berührungen gehören dem Tablet, nicht dem PC
+        if (!showingVideo || screenPanel.isOpen) return false
         val v = window.decorView
         return input?.handle(ev, v.width, v.height) == true
     }
@@ -185,6 +232,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     // --- Lautstärketasten → Windows-Lautstärke des Tablet-Lautsprechers ------------
 
     override fun dispatchKeyEvent(ev: KeyEvent): Boolean {
+        if (ev.keyCode == KeyEvent.KEYCODE_BACK && screenPanel.isOpen) {
+            if (ev.action == KeyEvent.ACTION_UP) screenPanel.back()
+            return true
+        }
         val key = when (ev.keyCode) {
             KeyEvent.KEYCODE_VOLUME_UP -> 1
             KeyEvent.KEYCODE_VOLUME_DOWN -> 2
@@ -339,6 +390,13 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_CAMERA) {
             camera?.onPermissionResult(grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED)
+        } else if (requestCode == REQ_NOTICE) {
+            askingNotice = false
+            notice.show(screenPanel.state)
+            if (cameraWaiting) {
+                cameraWaiting = false
+                askCamera()
+            }
         }
     }
 
@@ -357,6 +415,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         Auth.takeFrom(intent)
+        openPanelFrom(intent)
     }
 
     // --- Wartebildschirm ---------------------------------------------------------
@@ -375,9 +434,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** Einstellungen vom PC (Taskleisten-Menü), z. B. Helligkeit. */
     private fun applySettings(s: org.json.JSONObject) {
         if (s.has("brightness")) {
-            val b = s.getDouble("brightness").toFloat().coerceIn(0.05f, 1f)
-            getSharedPreferences("usbcd", MODE_PRIVATE).edit().putFloat("brightness", b).apply()
-            applyWindowSettings()
+            setBrightness(s.getDouble("brightness").toFloat().coerceIn(0.05f, 1f))
         }
         if (s.has("input")) input?.enabled = s.getBoolean("input")
         if (s.has("stats")) showStats(s.getBoolean("stats"))
@@ -445,6 +502,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         ui.removeCallbacks(statsTick)
         ui.removeCallbacks(hidePill)
         dnd.release()
+        notice.release()
         keyOut.shutdown()
         stillDecode.shutdown()
         server?.stop()
@@ -488,5 +546,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     companion object {
         private const val TAG = "USBCD"
         private const val REQ_CAMERA = 7
+        private const val REQ_NOTICE = 8
     }
 }

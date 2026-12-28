@@ -21,6 +21,8 @@
 //!   Tablet → PC  KEY_REQUEST – Tablet wartet auf ein Schlüsselbild
 //!   PC → Tablet  STILL   [Breite u32][Höhe u32][Format u8][Daten] – verlustfreies Standbild,
 //!                        liegt über dem Video bis zum nächsten Videobild (still.rs)
+//!   Tablet → PC  SCREEN_SET JSON {size,scale,pos,locked,keep,brightness} – nur geänderte Felder (screen.rs)
+//!   PC → Tablet  SCREEN  JSON Bildschirme, Auflösung, Skalierung, Probezeit – bei jeder Änderung
 //! Audio-Verbindung (Port 27184):
 //!   PC → Tablet  AFMT    JSON {rate,channels}
 //!   PC → Tablet  PCM     16-Bit little-endian, verschachtelt
@@ -64,6 +66,10 @@ pub const T_STILL: u8 = 0x19;
 pub const T_SELFTEST: u8 = 0x1A;
 /// Tablet → PC: Kameras, die als Webcam taugen (JSON, siehe camera.rs)
 pub const T_CAM_LIST: u8 = 0x1B;
+/// PC → Tablet: Bildschirme und Einstellungen des Tablet-Monitors (JSON, siehe screen.rs)
+pub const T_SCREEN: u8 = 0x1C;
+/// Tablet → PC: Tablet-Monitor einstellen (JSON, siehe screen.rs)
+pub const T_SCREEN_SET: u8 = 0x1D;
 
 pub const VF_KEY: u8 = 1;
 pub const VF_CONFIG: u8 = 2;
@@ -384,6 +390,8 @@ pub(crate) mod kotlin_sync {
             ("T_STILL", T_STILL),
             ("T_SELFTEST", T_SELFTEST),
             ("T_CAM_LIST", T_CAM_LIST),
+            ("T_SCREEN", T_SCREEN),
+            ("T_SCREEN_SET", T_SCREEN_SET),
             ("VF_KEY", VF_KEY),
             ("VF_CONFIG", VF_CONFIG),
         ];

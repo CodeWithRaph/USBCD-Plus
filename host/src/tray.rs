@@ -1129,6 +1129,7 @@ fn set_device(serial: &str, name: &str, use_it: bool) {
             .get(serial)
             .and_then(|d| d.stream_fallback.clone());
         let webcam_camera = c.devices.get(serial).and_then(|d| d.webcam_camera.clone());
+        let screen = c.devices.get(serial).and_then(|d| d.screen.clone());
         c.devices.insert(
             serial.to_string(),
             crate::config::KnownDevice {
@@ -1137,6 +1138,7 @@ fn set_device(serial: &str, name: &str, use_it: bool) {
                 decoder_prompt,
                 stream_fallback,
                 webcam_camera,
+                screen,
             },
         );
     });

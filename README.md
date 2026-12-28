@@ -273,6 +273,24 @@ pen is lifted.
 * Samsung opens "Air Command" when the S Pen button is pressed while hovering. If the button should only act in
   Windows, turn that off under *Settings → Advanced features → S Pen → Air Command*.
 
+**Screen settings on the tablet:** while the app is open, a silent notification stays in the tablet's notification
+shade and shows the current resolution, scale and brightness. It is hidden in full screen: swipe down from the top edge
+and tap *Adjust this device's screen*. The settings open next to the picture, which keeps running; tap beside them or go
+back to close them.
+* **Position:** drag *This device* to where it stands next to your screens, as in the Windows display settings.
+* **Resolution and scale:** nothing changes until you tap *Apply*; *Cancel* discards your changes. After a new
+  resolution or scale the tablet asks *Keep this display?* – without an answer, the previous setup returns after 15
+  seconds.
+* **Brightness** applies immediately.
+* **Always keep this setup** (on by default): Windows remembers the arrangement separately for each
+  combination of screens. With *Apply*, USBCD stores it for this tablet instead and restores it whenever Windows changes it, also
+  when the change was made in the Windows display settings. The position is stored relative to a neighbouring screen. If that
+  screen is not connected, the same side of the main screen counts; if the spot is taken, the tablet moves further
+  out. Other screens are never moved. Turn the switch off to let Windows decide again.
+* While Windows mirrors the displays, nothing can be changed. If the tablet is the main display, its position is fixed.
+* Android 13 or newer asks once whether USBCD may show notifications. If you declined: tablet settings → Apps →
+  USBCD → Notifications.
+
 **Webcam:** with *Tablet camera as webcam*, Windows 11 gets the camera “USBCD Tablet Webcam”. You pick it yourself
 in each app (Teams, Discord, Zoom, browser, Windows Camera app) – USBCD never makes it the default camera.
 * Which camera: the front camera, unless you choose another one under *Camera for the webcam* (only shown if the
@@ -326,6 +344,7 @@ shows the changes of the installed version.
 | `volume_mode` | `"auto"` | `manual` / `off` if the Windows volume applies twice or not at all |
 | `hide_cable_output` | `true` | hide the recording side "CABLE Output" (programs then can't record the tablet sound as a microphone) |
 | `display_position` | – | remembered automatically when you move the tablet monitor in the Windows display settings; delete the line = back to "right of the main screen" |
+| `screen` | – | per tablet under `[devices.….screen]`: resolution, scale and position (set on the tablet, takes precedence over `display_position`); `locked = false` or deleting the section = Windows decides |
 | `tablet_input` | `true` | touch and S Pen control Windows (also in the menu) |
 | `pen_pressure` | `"linear"` | pressure curve of the S Pen: `soft` / `linear` / `hard` (also in the menu) |
 | `pen_button` | `"right_click"` | S Pen side button: `right_click` / `eraser` (also in the menu) |
