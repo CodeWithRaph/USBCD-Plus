@@ -42,7 +42,6 @@ jobs:
           if (-not (Test-Path installer\deps\USBCD.apk)) { throw 'Tablet-App fehlt im Setup' }
           $setup = @(Get-ChildItem installer\Output\USBCD-Setup-*.exe)
           if ($setup.Count -ne 1) { throw "Genau ein Setup erwartet, gefunden: $($setup.Count)" }
-          Copy-Item installer\deps\USBCD.apk installer\Output\USBCD.apk
           Get-ChildItem installer\Output -File | Get-FileHash -Algorithm SHA256 |
             ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
             Tee-Object -FilePath SHA256SUMS.txt
