@@ -275,9 +275,9 @@ pen is lifted.
 
 **Screen settings on the tablet:** while the app is open, a silent notification stays in the tablet's notification
 shade and shows the current resolution, scale and brightness. It is hidden in full screen: swipe down from the top edge
-and tap *Adjust the tablet screen*. The settings open next to the picture, which keeps running; tap beside them or go
+and tap *Adjust this device's screen*. The settings open next to the picture, which keeps running; tap beside them or go
 back to close them.
-* **Position:** drag the tablet to where it stands next to your screens, as in the Windows display settings.
+* **Position:** drag *This device* to where it stands next to your screens, as in the Windows display settings.
 * **Resolution and scale:** nothing changes until you tap *Apply*; *Cancel* discards your changes. After a new
   resolution or scale the tablet asks *Keep this display?* – without an answer, the previous setup returns after 15
   seconds.

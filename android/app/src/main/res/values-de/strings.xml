@@ -14,11 +14,11 @@ auch nicht in kleinerer Auflösung. Details stehen im USBCD-Log auf dem PC.</str
     <string name="volume_level">Lautstärke %1$d %%</string>
     <string name="volume_muted">Stumm</string>
     <string name="dnd_permission">USBCD: Bitte Zugriff auf „Nicht stören“ erlauben, damit keine Benachrichtigungen über dem Bild erscheinen.</string>
-    <string name="screen_title">Tablet-Bildschirm</string>
+    <string name="screen_title">Bildschirm dieses Geräts</string>
     <string name="screen_close">Schließen</string>
     <string name="screen_mirrored">Windows spiegelt die Anzeige. Zum Einstellen Windows-Taste + P → Erweitern wählen.</string>
-    <string name="screen_fixed">Das Tablet ist in Windows der Hauptbildschirm, seine Lage lässt sich hier nicht ändern.</string>
-    <string name="screen_tablet">Tablet</string>
+    <string name="screen_fixed">Dieses Gerät ist in Windows der Hauptbildschirm, seine Lage lässt sich hier nicht ändern.</string>
+    <string name="screen_tablet">Dieses Gerät</string>
     <string name="screen_main">Haupt</string>
     <string name="screen_release">Loslassen zum Einrasten</string>
     <string name="screen_left_of">Links von Bildschirm %1$d</string>
@@ -47,6 +47,6 @@ auch nicht in kleinerer Auflösung. Details stehen im USBCD-Log auf dem PC.</str
     <string name="screen_trial_time">Ohne Antwort kommt die vorherige in %1$d s zurück.</string>
     <string name="screen_trial_keep">Behalten</string>
     <string name="screen_trial_back">Zurück</string>
-    <string name="screen_notice">Tablet-Bildschirm einstellen</string>
+    <string name="screen_notice">Bildschirm dieses Geräts einstellen</string>
     <string name="screen_notice_values">%1$d × %2$d, Skalierung %3$d %%, Helligkeit %4$d %%</string>
 </resources>

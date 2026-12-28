@@ -16,11 +16,11 @@ not even at a lower resolution. Details are in the USBCD log on the PC.</string>
     <string name="volume_level">Volume %1$d %%</string>
     <string name="volume_muted">Muted</string>
     <string name="dnd_permission">USBCD: Please allow “Do Not Disturb” access so notifications don’t cover the screen.</string>
-    <string name="screen_title">Tablet screen</string>
+    <string name="screen_title">This device’s screen</string>
     <string name="screen_close">Close</string>
     <string name="screen_mirrored">Windows is mirroring the screens. Choose Windows key + P → Extend to change these settings.</string>
-    <string name="screen_fixed">The tablet is the main display in Windows, so its position cannot be changed here.</string>
-    <string name="screen_tablet">Tablet</string>
+    <string name="screen_fixed">This device is the main display in Windows, so its position cannot be changed here.</string>
+    <string name="screen_tablet">This device</string>
     <string name="screen_main">Main</string>
     <string name="screen_release">Release to snap into place</string>
     <string name="screen_left_of">Left of screen %1$d</string>
@@ -49,6 +49,6 @@ not even at a lower resolution. Details are in the USBCD log on the PC.</string>
     <string name="screen_trial_time">Without an answer, the previous setup returns in %1$d s.</string>
     <string name="screen_trial_keep">Keep</string>
     <string name="screen_trial_back">Go back</string>
-    <string name="screen_notice">Adjust the tablet screen</string>
+    <string name="screen_notice">Adjust this device’s screen</string>
     <string name="screen_notice_values">%1$d × %2$d, scale %3$d %%, brightness %4$d %%</string>
 </resources>

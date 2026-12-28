@@ -173,9 +173,9 @@ Konto.
   *Automatisch nach Updates suchen*.
 * **Bildschirm-Einstellungen auf dem Tablet:** Solange die App offen ist, steht eine stille Benachrichtigung in der
 Benachrichtigungsleiste des Tablets und zeigt Auflösung, Skalierung und Helligkeit. Im Vollbild ist sie nicht zu sehen:
-vom oberen Rand herunterwischen und *Tablet-Bildschirm einstellen* antippen. Die Einstellungen öffnen sich neben dem
+vom oberen Rand herunterwischen und *Bildschirm dieses Geräts einstellen* antippen. Die Einstellungen öffnen sich neben dem
 Bild, das weiterläuft; daneben tippen oder „Zurück“ schließt sie.
-* **Lage:** das Tablet dorthin ziehen, wo es neben den Bildschirmen steht – wie in den Windows-Anzeigeeinstellungen.
+* **Lage:** *Dieses Gerät* dorthin ziehen, wo es neben den Bildschirmen steht – wie in den Windows-Anzeigeeinstellungen.
 * **Auflösung und Skalierung:** Erst *Anwenden* ändert etwas, *Verwerfen* nimmt die Auswahl zurück. Nach einer neuen
   Auflösung oder Skalierung fragt das Tablet *Diese Anzeige behalten?* – ohne Antwort kommt nach 15 Sekunden die
   vorherige zurück.
