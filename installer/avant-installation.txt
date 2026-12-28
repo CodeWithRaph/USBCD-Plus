@@ -1,0 +1,71 @@
+﻿USBCD transforme votre tablette Android en deuxième écran par USB-C – avec le son sur les haut-parleurs de la tablette.
+
+CE QUI VA SE PASSER
+
+1. Windows demande jusqu'à deux fois « Voulez-vous installer ce logiciel de périphérique ? »
+   Cliquez à chaque fois sur « Installer » :
+   • « Virtual Display Driver » – l'écran d'où vient l'image de la tablette
+   • « VB-Audio » – les haut-parleurs « USBCD Tablette (haut-parleurs) » (première installation seulement)
+
+2. Après la première installation de VB-CABLE, un redémarrage est demandé.
+
+3. USBCD démarre ensuite automatiquement à l'ouverture de session et apparaît sous forme
+   d'icône dans la zone de notification de la barre des tâches (en bas à droite, parfois sous « ^ »).
+
+
+PRÉPARER LA TABLETTE (UNE SEULE FOIS)
+
+• Toucher 7 fois « Numéro de build » (ou « Numéro de version ») – chez Samsung sous
+  Paramètres → À propos de la tablette → Informations sur le logiciel,
+  sur la plupart des autres tablettes sous Paramètres → À propos de la tablette
+• Paramètres → Options pour les développeurs (souvent sous « Système ») → activer « Débogage USB »
+• Samsung : Paramètres → Sécurité et confidentialité → désactiver « Auto Blocker »
+  (Blocage automatique) et, à partir de One UI 8.5, aussi sa réactivation automatique
+• Brancher la tablette et accepter « Autoriser le débogage USB ? » en cochant
+  « Toujours autoriser sur cet ordinateur »
+
+Au premier branchement, USBCD demande dans une notification si la tablette doit servir
+d'écran. L'application USBCD n'y est installée qu'après « Utiliser comme écran ». Les autres
+appareils Android (par exemple votre téléphone) ne sont pas touchés.
+
+
+BON À SAVOIR
+
+• Vous choisissez vous-même le son sur la tablette : Paramètres de son → Sortie →
+  « USBCD Tablette (haut-parleurs) ».
+• Les autres écrans virtuels (par exemple Parsec) ne sont pas modifiés.
+• Si Windows a affiché « Windows a protégé votre ordinateur » au lancement de l'installation :
+  c'est seulement parce que ce programme compilé soi-même n'a pas de signature d'éditeur.
+
+
+SÉCURITÉ
+
+• USBCD fonctionne sans droits d'administrateur. Seuls l'activation et la désactivation de
+  l'écran de la tablette et le nom des haut-parleurs passent par le petit service
+  « USBCD Helper », qui n'accepte que ces commandes fixes.
+• Le PC et l'application de la tablette se prouvent mutuellement leur identité avec une clé
+  secrète à chaque connexion – les autres applications de la tablette ne peuvent ni
+  intercepter ni falsifier l'image.
+• Le débogage USB donne au PC connecté un accès étendu à la tablette. Ne choisissez
+  « Toujours autoriser » que sur vos propres PC et supprimez les autres autorisations sous
+  Options pour les développeurs → « Révoquer les autorisations de débogage USB ».
+
+
+CONFIDENTIALITÉ
+
+• USBCD ne collecte aucune donnée : pas de télémétrie, pas de publicité, pas de compte.
+• L'image, le son, le tactile, le stylet et la webcam ne passent que par le câble USB et
+  restent sur le PC et la tablette.
+• La seule connexion à Internet est la recherche de mises à jour sur GitHub (désactivable
+  dans le menu). Comme pour toute visite d'un site, GitHub voit votre adresse IP.
+
+
+LICENCE
+
+• Copyright © 2026 Samuel E. Ramirez. USBCD est un logiciel libre sous licence publique
+  générale GNU v3.0 ou ultérieure : vous pouvez l'utiliser, le partager et le modifier.
+  Vous n'avez rien à accepter.
+• USBCD est fourni sans aucune garantie, dans les limites permises par la loi.
+• Les textes des licences (y compris ceux des composants fournis) sont installés sous
+  LICENSE.txt et THIRD-PARTY.txt dans le dossier du programme et s'ouvrent depuis le menu,
+  sous « À propos d'USBCD ».

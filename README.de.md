@@ -4,7 +4,7 @@
 
 # USBCD – Android-Tablet als zweiter Monitor mit Lautsprechern und Webcam (USB-C, Windows 11)
 
-*English version: [README.md](README.md)*
+*English version: [README.md](README.md) · Guide en français: [README.fr.md](README.fr.md)*
 
 <p align="center">
   <a href="https://buymeacoffee.com/unusual_paper97"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" height="44" alt="Kaffee spendieren"></a>
@@ -29,7 +29,7 @@ Windows den Tablet-Monitor wieder anzeigt.
   <img src="docs/usbcd-connect.gif" width="100%" alt="Tablet anstecken: Windows meldet es als verbunden, ein Fenster wird auf den Tablet-Bildschirm gezogen">
 </p>
 
-Sprache: Deutsch oder Englisch – Setup, Windows-Programm und Tablet-App richten sich nach der jeweiligen Systemsprache.
+Sprache: Deutsch, Englisch oder Französisch – Setup, Windows-Programm und Tablet-App richten sich nach der jeweiligen Systemsprache.
 
 ## Voraussetzungen
 
@@ -511,12 +511,12 @@ android/    Android-Studio-Projekt (Kotlin, keine Fremdbibliotheken in der App)
             VideoDecoder, AudioPlayer (mit Ausgleich der Ton-Takte), Proto, Auth, InputForwarder,
             InputQueue, SelfTest (Selbsttest und letzter Absturz fürs PC-Log)
             src/test: Tests ohne Tablet (gradlew test)
-            res/values (Englisch), res/values-de (Deutsch), adaptives Icon mit Monochrom-Ebene
+            res/values (Englisch), res/values-de (Deutsch), res/values-fr (Französisch), adaptives Icon mit Monochrom-Ebene
 host/       Rust: main (Start, Setup-Befehle), devices (Geräte-Erkennung, App-Installation),
             tray (Menü), session (eine Verbindung), helper (Dienst und Zugang), auth (Anmeldung),
             vdd, edid (Displaygröße für Windows), display, driver, video, still (verlustfreie
-            Standbilder), nal, audio, autostart, pcinfo, i18n, config, proto, adb, log, process, state, win (Windows-Bausteine)
-installer/  Setup bauen.cmd · build-installer.ps1 · USBCD.iss (de/en) · setup-helper.ps1 · diagnose.ps1
+            Standbilder), nal, audio, autostart, pcinfo, i18n (Sprache), fr (französische Texte), config, proto, adb, log, process, state, win (Windows-Bausteine)
+installer/  Setup bauen.cmd · build-installer.ps1 · USBCD.iss (de/en/fr) · setup-helper.ps1 · diagnose.ps1
             · deps.lock.json (Prüfsummen) · Erklärseiten · THIRD-PARTY.txt
 .github/    Automatische Prüfungen (Tests, clippy, App-Build), Vorlage für Geräteberichte und Spenden-Link
 ```
@@ -526,7 +526,8 @@ installer/  Setup bauen.cmd · build-installer.ps1 · USBCD.iss (de/en) · setup
 Fehler und Ideen gern als [Issue](../../issues). Hast du USBCD mit einem anderen Tablet ausprobiert: Für einen
 [Gerätebericht](../../issues/new?template=geraetebericht.yml) gibt es eine Vorlage. Bei Fehlern hilft die Datei
 `diagnose.txt` (Startmenü → **USBCD – Diagnose**) oder `usbcd.log` – vor dem Hochladen kurz durchsehen, ob etwas Persönliches drinsteht.
-Pull Requests sind willkommen; alle sichtbaren Texte gibt es auf Deutsch und Englisch.
+Pull Requests sind willkommen; alle sichtbaren Texte gibt es auf Deutsch, Englisch und
+Französisch (Windows-Programm: `tr("Deutsch", "Englisch")` im Code, Französisch in `host/src/fr.rs`; ein Test meldet Lücken).
 
 Wenn dir USBCD nützt und du Danke sagen möchtest, kannst du mir [einen Kaffee spendieren](https://buymeacoffee.com/unusual_paper97).
 Ganz freiwillig – Fehlerberichte und Geräteberichte helfen genauso.

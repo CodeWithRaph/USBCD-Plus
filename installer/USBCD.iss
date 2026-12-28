@@ -68,42 +68,60 @@ SignedUninstaller=yes
 ; Erklärseite vor der Installation je Sprache
 Name: "en"; MessagesFile: "compiler:Default.isl"; InfoBeforeFile: "before-install.txt"
 Name: "de"; MessagesFile: "compiler:Languages\German.isl"; InfoBeforeFile: "vor-der-installation.txt"
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"; InfoBeforeFile: "avant-installation.txt"
 
 [CustomMessages]
 en.TaskVbCable=Install virtual speakers (VB-CABLE, downloaded from vb-audio.com – needed for sound)
 de.TaskVbCable=Virtuellen Lautsprecher installieren (VB-CABLE, wird von vb-audio.com geladen – nötig für den Ton)
+fr.TaskVbCable=Installer les haut-parleurs virtuels (VB-CABLE, téléchargé depuis vb-audio.com – nécessaire pour le son)
 en.TaskAutostart=Start automatically in the background at sign-in (recommended)
 de.TaskAutostart=Beim Anmelden automatisch im Hintergrund starten (empfohlen)
+fr.TaskAutostart=Démarrer automatiquement en arrière-plan à l'ouverture de session (recommandé)
 en.IconSettings=USBCD – Settings and log
 de.IconSettings=USBCD – Einstellungen und Log
+fr.IconSettings=USBCD – Réglages et journal
 en.IconDiagnose=USBCD – Diagnosis
 de.IconDiagnose=USBCD – Diagnose
+fr.IconDiagnose=USBCD – Diagnostic
 en.IconComment=Start USBCD – icon in the notification area
 de.IconComment=USBCD starten – Symbol im Infobereich der Taskleiste
+fr.IconComment=Démarrer USBCD – icône dans la zone de notification
 en.VbDownloadFailed=VB-CABLE could not be downloaded.%nThe picture works anyway; for sound, run this setup again later.
 de.VbDownloadFailed=VB-CABLE konnte nicht heruntergeladen werden.%nDas Bild funktioniert trotzdem; für den Ton dieses Setup später erneut ausführen.
+fr.VbDownloadFailed=VB-CABLE n'a pas pu être téléchargé.%nL'image fonctionne quand même ; pour le son, relancez cette installation plus tard.
 en.VbFailed=VB-CABLE could not be installed (code %1).%nDetails: %2
 de.VbFailed=VB-CABLE konnte nicht installiert werden (Code %1).%nDetails: %2
+fr.VbFailed=VB-CABLE n'a pas pu être installé (code %1).%nDétails : %2
 en.StatusSecure=Securing folders …
 de.StatusSecure=Ordner werden abgesichert …
+fr.StatusSecure=Sécurisation des dossiers…
 en.StatusMonitor=Setting up the virtual monitor (Windows may ask for confirmation) …
 de.StatusMonitor=Virtueller Monitor wird eingerichtet (Windows fragt evtl. nach) …
+fr.StatusMonitor=Configuration de l'écran virtuel (Windows peut demander une confirmation)…
 en.MonitorFailed=The monitor driver could not be installed (code %1).%nDetails: %2
 de.MonitorFailed=Der Monitor-Treiber konnte nicht installiert werden (Code %1).%nDetails: %2
+fr.MonitorFailed=Le pilote de l'écran n'a pas pu être installé (code %1).%nDétails : %2
 en.StatusSpeaker=Installing virtual speakers (VB-CABLE) …
 de.StatusSpeaker=Virtueller Lautsprecher (VB-CABLE) wird installiert …
+fr.StatusSpeaker=Installation des haut-parleurs virtuels (VB-CABLE)…
 en.StatusService=Setting up the USBCD helper service …
 de.StatusService=USBCD-Hilfsdienst wird eingerichtet …
+fr.StatusService=Configuration du service auxiliaire USBCD…
 en.ServiceFailed=The USBCD helper service could not be set up – without it the tablet monitor cannot be switched on.%nDetails: %1
 de.ServiceFailed=Der USBCD-Hilfsdienst konnte nicht eingerichtet werden – ohne ihn lässt sich der Tablet-Monitor nicht einschalten.%nDetails: %1
+fr.ServiceFailed=Le service auxiliaire USBCD n'a pas pu être configuré – sans lui, l'écran de la tablette ne peut pas être activé.%nDétails : %1
 en.SecureFailed=The folders could not be secured.%nDetails: %1
 de.SecureFailed=Die Ordner konnten nicht abgesichert werden.%nDetails: %1
+fr.SecureFailed=Les dossiers n'ont pas pu être sécurisés.%nDétails : %1
 en.AppDirInsecure=The installation folder could not be secured (only administrators may change it, because the USBCD helper service and the webcam run with system rights).%n%nPlease choose a different folder, e.g. under "Program Files".
 de.AppDirInsecure=Der Installationsordner konnte nicht abgesichert werden (nur Administratoren dürfen ihn ändern, weil der USBCD-Hilfsdienst und die Webcam mit Systemrechten laufen).%n%nBitte einen anderen Ordner wählen, z. B. unter „Programme“.
+fr.AppDirInsecure=Le dossier d'installation n'a pas pu être sécurisé (seuls les administrateurs doivent pouvoir le modifier, car le service auxiliaire USBCD et la webcam fonctionnent avec des droits système).%n%nChoisissez un autre dossier, par exemple dans « Program Files ».
 en.AskRemoveVb=Also remove the virtual speakers (VB-CABLE)?%n%nUSBCD's setup installed them for the tablet sound. Choose “No” only if other programs use VB-CABLE – it is then reset to its original state (name “CABLE Input”).
 de.AskRemoveVb=Den virtuellen Lautsprecher (VB-CABLE) ebenfalls entfernen?%n%nDas USBCD-Setup hat ihn für den Tablet-Ton installiert. Nur „Nein“ wählen, wenn andere Programme VB-CABLE nutzen – dann wird er auf den Auslieferungszustand zurückgesetzt (Name „CABLE Input“).
+fr.AskRemoveVb=Supprimer aussi les haut-parleurs virtuels (VB-CABLE) ?%n%nL'installation d'USBCD les a ajoutés pour le son de la tablette. Ne choisissez « Non » que si d'autres programmes utilisent VB-CABLE – il est alors remis dans son état d'origine (nom « CABLE Input »).
 en.AskRemoveApp=Also remove the USBCD app from the connected tablet?%n%n(Only works if the tablet is connected now.)
 de.AskRemoveApp=Die USBCD-App auch vom angeschlossenen Tablet entfernen?%n%n(Klappt nur, wenn das Tablet gerade angeschlossen ist.)
+fr.AskRemoveApp=Supprimer aussi l'application USBCD de la tablette connectée ?%n%n(Possible seulement si la tablette est branchée maintenant.)
 
 [Tasks]
 Name: "vbcable"; Description: "{cm:TaskVbCable}"; Check: not VbCableInstalled
@@ -136,6 +154,7 @@ Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreve
 Source: "..\host\assets\USBCDGrotesk-OFL.txt"; DestDir: "{app}"; DestName: "OFL.txt"; Flags: ignoreversion
 Source: "..\README.de.md"; DestDir: "{app}"; DestName: "LIESMICH.md"; Flags: ignoreversion; Languages: de
 Source: "..\README.md"; DestDir: "{app}"; DestName: "README.md"; Flags: ignoreversion; Languages: en
+Source: "..\README.fr.md"; DestDir: "{app}"; DestName: "LISEZMOI.md"; Flags: ignoreversion; Languages: fr
 
 [Icons]
 ; startet USBCD bzw. lässt die laufende Instanz ihre Info-Blase zeigen
