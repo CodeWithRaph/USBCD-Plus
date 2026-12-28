@@ -2,47 +2,26 @@
   <img src="installer/USBCD-logo.png" width="128" height="128" alt="USBCD logo">
 </p>
 
-# USBCD – Android tablet as a second monitor with speakers and webcam (USB-C, Windows 11)
+# USBCD-Plus – Android tablet as a second monitor with speakers and webcam (USB-C, Windows 11)
 
 *Deutsche Version: [README.de.md](README.de.md) · Guide en français : [README.fr.md](README.fr.md)*
 
-<p align="center">
-  <a href="https://buymeacoffee.com/unusual_paper97"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" height="44" alt="Buy me a coffee"></a>
-</p>
+## What USBCD-Plus adds to USBCD
 
-Connect the tablet via USB-C → Windows gets a **new monitor** with the tablet's native resolution and highest
-refresh rate. There is also an output **"USBCD Tablet Speakers"** that you can choose in Windows.
-When you unplug the tablet, the monitor disappears again.
+USBCD-Plus is a personal fork of [USBCD](https://github.com/samuelgoestomars2607/USBCD) by Samuel E. Ramirez. It keeps everything the
+original does (picture, sound, touch, pen, webcam) and adds **a permanent screen setup on the tablet, the physical
+keyboard and French**.
 
-Windows display settings also offer smaller resolutions in the tablet's aspect ratio (Tab S6 Lite: 1600 × 960,
-1280 × 768, 1000 × 600). They are transmitted at that size and upscaled by the tablet – easier on weaker PCs.
-If the tablet's decoder can't reach the full refresh rate at full resolution (e.g. Xiaomi Pad 7 at 144 Hz), a smaller
-resolution also gives more frames per second. For larger text, scaling stays the sharper choice.
+| | Original USBCD (0.6.29) | USBCD-Plus |
+|---|---|---|
+| **Setting up the tablet screen** | on the PC, in the Windows display settings | also **on the tablet**: one panel for position, resolution, scale and brightness |
+| **When other screens are connected** | only the last position is remembered, and reused if it still fits; Windows handles the rest | resolution, scale and position are **stored for each tablet and restored** as soon as Windows changes them |
+| **Brightness** | 4 levels, in the menu on the PC | also a slider from 5 to 100 % on the tablet |
+| **Opening the settings** | USBCD menu on the PC | also a **notification on the tablet**, there while the app is open and hidden in full screen |
+| **Physical keyboard of the tablet** | only the volume keys act on the PC | **everything you type goes to Windows**, except the keys Android keeps for itself |
+| **Languages** | English, German | English, German and **French** (program, app, setup and [guide](README.fr.md)) |
 
-If Windows mirrors the display (“Duplicate”), the tablet shows the same picture as the PC screen. If that screen has a
-different aspect ratio, a black border remains on the tablet; touch and pen still hit the right spot. For a separate
-second screen: Windows key + P → *Extend*. With *PC screen only*, the tablet display turns off until Windows shows
-the tablet monitor again.
-
-<p align="center">
-  <img src="docs/usbcd-connect.gif" width="100%" alt="Plugging in the tablet: Windows reports it as connected and a window is dragged onto the tablet screen">
-</p>
-
-Language: English, German or French – setup, Windows program and tablet app follow the respective system language.
-
-## USBCD-Plus: what this fork adds
-
-USBCD-Plus is a personal fork of [USBCD](https://github.com/samuelgoestomars2607/USBCD) by Samuel E. Ramirez, based on version 0.6.29.
-It differs from the original project in three ways:
-
-* **A screen setup that stays.** Windows remembers a separate arrangement for each combination of screens, so the tablet
-  can move when other screens are connected. Here, resolution, scale and position are stored for the tablet and restored
-  whenever Windows changes them. Everything is set on the tablet, brightness included, from a notification that is there
-  while the app is open. See [Screen settings on the tablet](#screen-settings-on-the-tablet).
-* **The tablet's physical keyboard.** What you type on a keyboard attached to the tablet goes to Windows. See
-  [Keyboard](#keyboard).
-* **French.** The Windows program, tablet app, setup and [user guide](README.fr.md) are available in French, in addition
-  to English and German.
+Details: [Screen settings on the tablet](#screen-settings-on-the-tablet) · [Keyboard](#keyboard)
 
 <p align="center">
   <img src="docs/usbcd-screen-settings-en.png" width="420" alt="The panel “This device’s screen”: map of the screens, resolution, scale, brightness and the switch Always keep this setup">
@@ -73,6 +52,32 @@ tablet connected to a Windows PC. That is why it is not listed under [Tested tab
 > **Updates:** the automatic check follows the original project. Installing one of its versions would replace USBCD-Plus
 > and its additions. Turn off *Check for updates automatically* in the menu and get new versions from
 > [this fork's releases](../../releases).
+
+## Overview
+
+<p align="center">
+  <a href="https://buymeacoffee.com/unusual_paper97"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" height="44" alt="Buy me a coffee"></a>
+</p>
+
+Connect the tablet via USB-C → Windows gets a **new monitor** with the tablet's native resolution and highest
+refresh rate. There is also an output **"USBCD Tablet Speakers"** that you can choose in Windows.
+When you unplug the tablet, the monitor disappears again.
+
+Windows display settings also offer smaller resolutions in the tablet's aspect ratio (Tab S6 Lite: 1600 × 960,
+1280 × 768, 1000 × 600). They are transmitted at that size and upscaled by the tablet – easier on weaker PCs.
+If the tablet's decoder can't reach the full refresh rate at full resolution (e.g. Xiaomi Pad 7 at 144 Hz), a smaller
+resolution also gives more frames per second. For larger text, scaling stays the sharper choice.
+
+If Windows mirrors the display (“Duplicate”), the tablet shows the same picture as the PC screen. If that screen has a
+different aspect ratio, a black border remains on the tablet; touch and pen still hit the right spot. For a separate
+second screen: Windows key + P → *Extend*. With *PC screen only*, the tablet display turns off until Windows shows
+the tablet monitor again.
+
+<p align="center">
+  <img src="docs/usbcd-connect.gif" width="100%" alt="Plugging in the tablet: Windows reports it as connected and a window is dragged onto the tablet screen">
+</p>
+
+Language: English, German or French – setup, Windows program and tablet app follow the respective system language.
 
 ## Requirements
 
@@ -375,7 +380,7 @@ windows stay where they are. If the tablet has a screen lock, USBCD still appear
 ## Updates
 
 **With USBCD-Plus, turn this check off:** it follows the original project, whose versions lack this fork's additions
-(see [above](#usbcd-plus-what-this-fork-adds)).
+(see [above](#what-usbcd-plus-adds-to-usbcd)).
 
 Shortly after starting and then once a day, USBCD checks the GitHub project for a new version. If there is one, a
 notification offers **Update now**, **What's new?** (opens the release page with all changes) and **Skip version**.

@@ -2,49 +2,26 @@
   <img src="installer/USBCD-logo.png" width="128" height="128" alt="USBCD-Logo">
 </p>
 
-# USBCD – Android-Tablet als zweiter Monitor mit Lautsprechern und Webcam (USB-C, Windows 11)
+# USBCD-Plus – Android-Tablet als zweiter Monitor mit Lautsprechern und Webcam (USB-C, Windows 11)
 
 *English version: [README.md](README.md) · Guide en français: [README.fr.md](README.fr.md)*
 
-<p align="center">
-  <a href="https://buymeacoffee.com/unusual_paper97"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" height="44" alt="Kaffee spendieren"></a>
-</p>
+## Was USBCD-Plus mehr kann als USBCD
 
-Tablet per USB-C anstecken → Windows bekommt einen **neuen Monitor** mit der nativen Auflösung und der höchsten
-Bildrate des Tablets. Dazu gibt es einen Ausgang **„USBCD Tablet Lautsprecher“**, den du in Windows wählen kannst.
-Beim Abziehen verschwindet der Monitor wieder.
+USBCD-Plus ist ein persönlicher Fork von [USBCD](https://github.com/samuelgoestomars2607/USBCD) von Samuel E. Ramirez. Er behält alles,
+was das Original kann (Bild, Ton, Touch, Stift, Webcam), und ergänzt **eine dauerhafte Bildschirm-Einstellung auf dem
+Tablet, die Tastatur des Tablets und Französisch**.
 
-In den Windows-Anzeigeeinstellungen stehen zusätzlich kleinere Auflösungen im Seitenverhältnis des Tablets
-(beim Tab S6 Lite 1600 × 960, 1280 × 768, 1000 × 600). Sie werden in dieser Größe übertragen und erst vom Tablet
-hochgerechnet – das entlastet schwächere PCs. Schafft der Decoder des Tablets bei voller Auflösung nicht die volle
-Bildwiederholrate (z. B. Xiaomi Pad 7 mit 144 Hz), bringt eine kleinere Auflösung auch mehr Bilder pro Sekunde.
-Für größere Schrift bleibt die Skalierung die schärfere Wahl.
+| | Ursprüngliches USBCD (0.6.29) | USBCD-Plus |
+|---|---|---|
+| **Tablet-Bildschirm einstellen** | am PC, in den Windows-Anzeigeeinstellungen | auch **auf dem Tablet**: Lage, Auflösung, Skalierung und Helligkeit an einer Stelle |
+| **Wenn andere Bildschirme angeschlossen werden** | nur die letzte Lage wird gemerkt und wieder benutzt, falls sie noch passt; den Rest regelt Windows | Auflösung, Skalierung und Lage werden **für jedes Tablet gespeichert und wiederhergestellt**, sobald Windows sie ändert |
+| **Helligkeit** | 4 Stufen, im Menü am PC | zusätzlich ein Regler von 5 bis 100 % auf dem Tablet |
+| **Einstellungen öffnen** | USBCD-Menü am PC | zusätzlich eine **Benachrichtigung auf dem Tablet**, da, solange die App offen ist, und im Vollbild verborgen |
+| **Tastatur am Tablet** | nur die Lautstärketasten wirken am PC | **alles Getippte kommt in Windows an**, außer den Tasten, die Android für sich behält |
+| **Sprachen** | Deutsch, Englisch | Deutsch, Englisch und **Französisch** (Programm, App, Setup und [Anleitung](README.fr.md)) |
 
-Spiegelt Windows die Anzeige („Duplizieren“), zeigt das Tablet dasselbe wie der PC-Bildschirm. Hat dieser ein anderes
-Seitenverhältnis, bleibt auf dem Tablet ein schwarzer Rand; Touch und Stift treffen trotzdem genau. Für einen eigenen,
-zweiten Bildschirm: Windows-Taste + P → *Erweitern*. Mit *Nur PC-Bildschirm* geht das Tablet-Display aus, bis
-Windows den Tablet-Monitor wieder anzeigt.
-
-<p align="center">
-  <img src="docs/usbcd-connect.gif" width="100%" alt="Tablet anstecken: Windows meldet es als verbunden, ein Fenster wird auf den Tablet-Bildschirm gezogen">
-</p>
-
-Sprache: Deutsch, Englisch oder Französisch – Setup, Windows-Programm und Tablet-App richten sich nach der jeweiligen Systemsprache.
-
-## USBCD-Plus: Was dieser Fork ergänzt
-
-USBCD-Plus ist ein persönlicher Fork von [USBCD](https://github.com/samuelgoestomars2607/USBCD) von Samuel E. Ramirez, auf Grundlage
-von Version 0.6.29. Drei Dinge sind anders als im ursprünglichen Projekt:
-
-* **Eine Bildschirm-Einstellung, die bleibt.** Windows merkt sich für jede Kombination von Bildschirmen eine eigene
-  Anordnung; das Tablet kann deshalb verrutschen, wenn andere Bildschirme angeschlossen werden. Hier werden Auflösung,
-  Skalierung und Lage für das Tablet gespeichert und wiederhergestellt, sobald Windows sie ändert. Eingestellt wird alles
-  auf dem Tablet, auch die Helligkeit, über eine Benachrichtigung, die da ist, solange die App offen ist. Siehe
-  [Bildschirm-Einstellungen auf dem Tablet](#bildschirm-einstellungen-auf-dem-tablet).
-* **Die Tastatur des Tablets.** Was du auf einer Tastatur am Tablet tippst, kommt in Windows an. Siehe
-  [Tastatur](#tastatur).
-* **Französisch.** Windows-Programm, Tablet-App, Setup und [Anleitung](README.fr.md) gibt es zusätzlich zu Deutsch und
-  Englisch auch auf Französisch.
+Mehr dazu: [Bildschirm-Einstellungen auf dem Tablet](#bildschirm-einstellungen-auf-dem-tablet) · [Tastatur](#tastatur)
 
 <p align="center">
   <img src="docs/usbcd-screen-settings-de.png" width="420" alt="Einstellungen „Bildschirm dieses Geräts“: Anordnung der Bildschirme, Auflösung, Skalierung, Helligkeit und Schalter Immer so beibehalten">
@@ -76,6 +53,33 @@ auf dem echten Tablet an einem Windows-PC ausprobiert. Deshalb steht es nicht un
 > **Updates:** Die automatische Prüfung folgt dem ursprünglichen Projekt. Eine Version von dort würde USBCD-Plus samt
 > Ergänzungen ersetzen. Schalte *Automatisch nach Updates suchen* im Menü aus und hole neue Versionen aus den
 > [Releases dieses Forks](../../releases).
+
+## Überblick
+
+<p align="center">
+  <a href="https://buymeacoffee.com/unusual_paper97"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" height="44" alt="Kaffee spendieren"></a>
+</p>
+
+Tablet per USB-C anstecken → Windows bekommt einen **neuen Monitor** mit der nativen Auflösung und der höchsten
+Bildrate des Tablets. Dazu gibt es einen Ausgang **„USBCD Tablet Lautsprecher“**, den du in Windows wählen kannst.
+Beim Abziehen verschwindet der Monitor wieder.
+
+In den Windows-Anzeigeeinstellungen stehen zusätzlich kleinere Auflösungen im Seitenverhältnis des Tablets
+(beim Tab S6 Lite 1600 × 960, 1280 × 768, 1000 × 600). Sie werden in dieser Größe übertragen und erst vom Tablet
+hochgerechnet – das entlastet schwächere PCs. Schafft der Decoder des Tablets bei voller Auflösung nicht die volle
+Bildwiederholrate (z. B. Xiaomi Pad 7 mit 144 Hz), bringt eine kleinere Auflösung auch mehr Bilder pro Sekunde.
+Für größere Schrift bleibt die Skalierung die schärfere Wahl.
+
+Spiegelt Windows die Anzeige („Duplizieren“), zeigt das Tablet dasselbe wie der PC-Bildschirm. Hat dieser ein anderes
+Seitenverhältnis, bleibt auf dem Tablet ein schwarzer Rand; Touch und Stift treffen trotzdem genau. Für einen eigenen,
+zweiten Bildschirm: Windows-Taste + P → *Erweitern*. Mit *Nur PC-Bildschirm* geht das Tablet-Display aus, bis
+Windows den Tablet-Monitor wieder anzeigt.
+
+<p align="center">
+  <img src="docs/usbcd-connect.gif" width="100%" alt="Tablet anstecken: Windows meldet es als verbunden, ein Fenster wird auf den Tablet-Bildschirm gezogen">
+</p>
+
+Sprache: Deutsch, Englisch oder Französisch – Setup, Windows-Programm und Tablet-App richten sich nach der jeweiligen Systemsprache.
 
 ## Voraussetzungen
 
@@ -388,7 +392,7 @@ direkt über dem Sperrbildschirm.
 ## Updates
 
 **Mit USBCD-Plus diese Prüfung ausschalten:** Sie folgt dem ursprünglichen Projekt, dessen Versionen die Ergänzungen
-dieses Forks fehlen (siehe [oben](#usbcd-plus-was-dieser-fork-ergänzt)).
+dieses Forks fehlen (siehe [oben](#was-usbcd-plus-mehr-kann-als-usbcd)).
 
 USBCD sieht kurz nach dem Start und danach einmal täglich im GitHub-Projekt nach, ob es eine neue Version gibt.
 Wenn ja, erscheint eine Benachrichtigung mit **Jetzt aktualisieren**, **Was ist neu?** (öffnet die Release-Seite mit allen Änderungen) und
