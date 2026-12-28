@@ -2,47 +2,26 @@
   <img src="installer/USBCD-logo.png" width="128" height="128" alt="Logo USBCD">
 </p>
 
-# USBCD – une tablette Android comme deuxième écran, avec haut-parleurs et webcam (USB-C, Windows 11)
+# USBCD-Plus – une tablette Android comme deuxième écran, avec haut-parleurs et webcam (USB-C, Windows 11)
 
 *English version: [README.md](README.md) · Deutsche Version: [README.de.md](README.de.md)*
 
-Ce guide couvre l'installation, l'utilisation et le dépannage. La comparaison avec d'autres applications, le détail des
-choix de sécurité et la compilation depuis les sources sont dans le [README anglais](README.md).
+## Ce que USBCD-Plus a de plus que USBCD
 
-Reliez la tablette en USB-C → Windows reçoit un **nouvel écran** avec la résolution native et la fréquence maximale de
-la tablette. Une sortie audio **« USBCD Tablette (haut-parleurs) »** peut aussi être choisie dans Windows. Quand vous
-débranchez la tablette, l'écran disparaît.
+USBCD-Plus est un fork personnel de [USBCD](https://github.com/samuelgoestomars2607/USBCD), de Samuel E. Ramirez. Il garde tout ce que
+fait l'original (image, son, tactile, stylet, webcam) et y ajoute **un réglage d'écran permanent sur la tablette, le
+clavier physique et le français**.
 
-Windows propose aussi des résolutions plus petites au même format (Tab S6 Lite : 1600 × 960, 1280 × 768, 1000 × 600).
-L'image est transmise à cette taille puis agrandie par la tablette, ce qui soulage les PC modestes. Si le décodeur de la
-tablette n'atteint pas la fréquence maximale en pleine résolution, une résolution plus petite donne aussi plus d'images
-par seconde. Pour un texte plus grand, l'échelle reste le choix le plus net.
+| | USBCD d'origine (0.6.29) | USBCD-Plus |
+|---|---|---|
+| **Régler l'écran de la tablette** | sur le PC, dans les paramètres d'affichage de Windows | aussi **sur la tablette** : un panneau pour la position, la résolution, l'échelle et la luminosité |
+| **Quand on branche d'autres écrans** | seule la dernière position est retenue, et reprise si elle convient encore ; Windows gère le reste | résolution, échelle et position sont **enregistrées pour chaque tablette et rétablies** dès que Windows les change |
+| **Luminosité** | 4 niveaux, dans le menu sur le PC | en plus, un curseur de 5 à 100 % sur la tablette |
+| **Accès aux réglages** | menu USBCD sur le PC | en plus, une **notification sur la tablette**, présente tant que l'application est ouverte et cachée en plein écran |
+| **Clavier physique de la tablette** | seules les touches de volume agissent sur le PC | **tout ce que l'on tape s'écrit dans Windows**, sauf les touches qu'Android garde pour lui |
+| **Langues** | anglais, allemand | anglais, allemand et **français** (programme, application, installateur et guide) |
 
-Si Windows duplique l'affichage, la tablette montre la même image que l'écran du PC. Pour un deuxième écran séparé :
-touche Windows + P → *Étendre*. Avec *Écran du PC uniquement*, l'écran de la tablette s'éteint jusqu'à ce que Windows
-affiche de nouveau l'écran de la tablette.
-
-<p align="center">
-  <img src="docs/usbcd-connect.gif" width="100%" alt="Branchement de la tablette : Windows la signale comme connectée et une fenêtre est glissée sur son écran">
-</p>
-
-Langue : français, anglais ou allemand. L'installation propose la langue de Windows, le programme Windows et
-l'application de la tablette suivent chacun la langue de leur système. Le journal technique (`usbcd.log`) est en allemand.
-
-## Ce que ce fork ajoute (USBCD-Plus)
-
-USBCD-Plus est un fork personnel de [USBCD](https://github.com/samuelgoestomars2607/USBCD), de Samuel E. Ramirez, basé sur la
-version 0.6.29. Trois choses changent par rapport au projet d'origine :
-
-* **Un réglage d'écran qui reste.** Windows retient une disposition différente pour chaque combinaison d'écrans : la
-  tablette peut donc changer de place quand on branche d'autres écrans. Ici, la résolution, l'échelle et la position sont
-  enregistrées pour la tablette et rétablies chaque fois que Windows les change. Tout se règle sur la tablette, luminosité
-  comprise, depuis une notification présente tant que l'application est ouverte. Voir
-  [Réglages de l'écran](#réglages-de-lécran-sur-la-tablette).
-* **Le clavier physique de la tablette.** Ce que l'on tape sur un clavier branché à la tablette s'écrit dans Windows.
-  Voir [Clavier](#clavier).
-* **Le français.** Le programme Windows, l'application de la tablette, l'installateur et ce guide existent en français,
-  en plus de l'anglais et de l'allemand.
+En détail : [Réglages de l'écran](#réglages-de-lécran-sur-la-tablette) · [Clavier](#clavier)
 
 <p align="center">
   <img src="docs/usbcd-screen-settings-fr.png" width="420" alt="Panneau « Écran de cet appareil » : plan des écrans, résolution, échelle, luminosité et option Toujours garder ce réglage">
@@ -74,6 +53,31 @@ la vraie tablette reliée à un PC Windows. C'est pourquoi elle ne figure pas pa
 > **Mises à jour :** la recherche automatique suit le projet d'origine. Installer une de ses versions remplacerait
 > USBCD-Plus et ses ajouts. Décochez *Rechercher les mises à jour automatiquement* dans le menu et prenez les nouvelles
 > versions dans les [releases de ce fork](../../releases).
+
+## Comment ça se présente
+
+Ce guide couvre l'installation, l'utilisation et le dépannage. La comparaison avec d'autres applications, le détail des
+choix de sécurité et la compilation depuis les sources sont dans le [README anglais](README.md).
+
+Reliez la tablette en USB-C → Windows reçoit un **nouvel écran** avec la résolution native et la fréquence maximale de
+la tablette. Une sortie audio **« USBCD Tablette (haut-parleurs) »** peut aussi être choisie dans Windows. Quand vous
+débranchez la tablette, l'écran disparaît.
+
+Windows propose aussi des résolutions plus petites au même format (Tab S6 Lite : 1600 × 960, 1280 × 768, 1000 × 600).
+L'image est transmise à cette taille puis agrandie par la tablette, ce qui soulage les PC modestes. Si le décodeur de la
+tablette n'atteint pas la fréquence maximale en pleine résolution, une résolution plus petite donne aussi plus d'images
+par seconde. Pour un texte plus grand, l'échelle reste le choix le plus net.
+
+Si Windows duplique l'affichage, la tablette montre la même image que l'écran du PC. Pour un deuxième écran séparé :
+touche Windows + P → *Étendre*. Avec *Écran du PC uniquement*, l'écran de la tablette s'éteint jusqu'à ce que Windows
+affiche de nouveau l'écran de la tablette.
+
+<p align="center">
+  <img src="docs/usbcd-connect.gif" width="100%" alt="Branchement de la tablette : Windows la signale comme connectée et une fenêtre est glissée sur son écran">
+</p>
+
+Langue : français, anglais ou allemand. L'installation propose la langue de Windows, le programme Windows et
+l'application de la tablette suivent chacun la langue de leur système. Le journal technique (`usbcd.log`) est en allemand.
 
 ## Configuration requise
 
@@ -191,7 +195,7 @@ que lorsqu'une application l'utilise. La tablette demande une fois l'accès à l
 ## Mises à jour
 
 **Avec USBCD-Plus, désactivez cette recherche** : elle suit le projet d'origine, dont les versions n'ont pas les ajouts de
-ce fork (voir [plus haut](#ce-que-ce-fork-ajoute-usbcd-plus)).
+ce fork (voir [plus haut](#ce-que-usbcd-plus-a-de-plus-que-usbcd)).
 
 Peu après le démarrage, puis une fois par jour, USBCD cherche une nouvelle version dans le projet GitHub de l'éditeur.
 Une notification propose **Mettre à jour**, **Quoi de neuf ?** et **Ignorer cette version**. Rien ne s'installe sans votre
