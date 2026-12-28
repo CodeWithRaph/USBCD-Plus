@@ -1,0 +1,70 @@
+# Baut das Windows-Setup (mit Tablet-App) auf einem echten Windows.
+# Pull Request oder Start von Hand: Setup nur als Artefakt zum Herunterladen.
+# Tag v*: zusätzlich ein GitHub-Release in diesem Repository.
+# Fremde Bausteine sind mit festem Commit eingetragen (Kommentar = Version).
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - installer/**
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    name: Setup bauen
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Rust-Tests
+        working-directory: host
+        run: cargo test --locked --workspace
+      - name: Setup bauen
+        shell: pwsh
+        run: |
+          # Leere Eingabe: das Skript wartet am Ende auf Enter
+          '' | powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer\build-installer.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'build-installer.ps1 fehlgeschlagen' }
+          # Das Skript baut notfalls auch ohne Tablet-App – für ein Release reicht das nicht
+          if (-not (Test-Path installer\deps\USBCD.apk)) { throw 'Tablet-App fehlt im Setup' }
+          $setup = @(Get-ChildItem installer\Output\USBCD-Setup-*.exe)
+          if ($setup.Count -ne 1) { throw "Genau ein Setup erwartet, gefunden: $($setup.Count)" }
+          Copy-Item installer\deps\USBCD.apk installer\Output\USBCD.apk
+          Get-ChildItem installer\Output -File | Get-FileHash -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
+            Tee-Object -FilePath SHA256SUMS.txt
+          Move-Item SHA256SUMS.txt installer\Output\
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: USBCD-Setup
+          path: installer/Output/*
+          if-no-files-found: error
+
+  release:
+    name: Release veröffentlichen
+    if: github.event_name == 'push'
+    needs: setup
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - run: gh run download "$GITHUB_RUN_ID" --name USBCD-Setup --dir dist
+      - run: gh release create "$TAG" dist/* --verify-tag --title "USBCD-Plus ${TAG#v}" --generate-notes
