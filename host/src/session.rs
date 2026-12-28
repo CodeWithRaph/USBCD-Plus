@@ -405,7 +405,7 @@ fn run_inner(cfg: &Config, adb: &Adb, serial: &str, launch: bool) -> Result<()> 
     }
     cleanup.display_on = true;
 
-    let (vd, hmon) = attach_monitor(cfg, w, h, hz)?;
+    let (vd, hmon) = attach_monitor(cfg, serial, w, h, hz)?;
     TOPOLOGY_CHANGED.store(false, std::sync::atomic::Ordering::SeqCst);
     if let Some((mw, mh, mhz)) = display::mode_of(&vd.device_name) {
         crate::log!("Windows-Modus des Tablet-Monitors: {mw}x{mh} @ {mhz} Hz");
@@ -423,6 +423,8 @@ fn run_inner(cfg: &Config, adb: &Adb, serial: &str, launch: bool) -> Result<()> 
     crate::wallpaper::restore_later();
     // Position merken, wenn der Nutzer den Monitor verschiebt
     let _layout = LayoutWatcher::start(vd.clone());
+    // Voreinstellung vom Tablet durchsetzen, wenn Windows den Monitor anders anordnet
+    let _keeper = crate::screen::Keeper::start(serial, vd.clone(), (w, h, hz));
     // Touch/Stift vom Tablet annehmen, Laufzeit messen
     let _input = InputReader::start(&sock, vd.clone(), (hello.width, hello.height))?;
     // Tablet-Display mit dem PC-Bildschirm aus- und einschalten
@@ -666,7 +668,13 @@ fn mirrored_notice() {
 
 /// Virtuellen Monitor finden, an den Desktop anhängen und auf den Modus des Tablets
 /// stellen. Liefert ihn mit seinem Monitor-Handle (für die Aufnahme).
-fn attach_monitor(cfg: &Config, w: u32, h: u32, hz: u32) -> Result<(display::VirtualDisplay, u64)> {
+fn attach_monitor(
+    cfg: &Config,
+    serial: &str,
+    w: u32,
+    h: u32,
+    hz: u32,
+) -> Result<(display::VirtualDisplay, u64)> {
     let deadline = Instant::now() + Duration::from_secs(15);
     let vd = loop {
         if let Some(d) = display::find_virtual_display(&cfg.display_match) {
@@ -724,19 +732,35 @@ fn attach_monitor(cfg: &Config, w: u32, h: u32, hz: u32) -> Result<(display::Vir
             }
         }
     }
-    // Eine in Windows gewählte kleinere Auflösung im Seitenverhältnis des Tablets bleibt
+    let preset = crate::screen::locked_preset(serial);
+    // Voreinstellung des Tablets; sonst: Eine in Windows gewählte kleinere Auflösung im Seitenverhältnis des Tablets bleibt
     // (Windows merkt sie sich), sonst die des Tablets
-    let (tw, th, thz) = match display::mode_of(&vd.device_name) {
+    let preset_mode = preset
+        .as_ref()
+        .and_then(|p| crate::screen::preset_mode(p, (w, h, hz)));
+    let (tw, th, thz) = match preset_mode.or_else(|| display::mode_of(&vd.device_name)) {
+        Some(m) if preset_mode.is_some() => m,
         Some(m) if vd.attached && crate::vdd::offered_modes(w, h, hz).contains(&m) => m,
         _ => (w, h, hz),
     };
     if vd.mirrored {
         // nichts setzen
-    } else if let Err(e) = display::set_mode(&vd, tw, th, thz, cfg.display_position) {
+    } else if let Err(e) = display::set_mode(
+        &vd,
+        tw,
+        th,
+        thz,
+        // die Lage der Voreinstellung folgt gleich darunter
+        cfg.display_position
+            .filter(|_| preset.as_ref().is_none_or(|p| p.position.is_none())),
+    ) {
         crate::log!(
             "Modus setzen: {e:#} – aktueller Modus: {:?}",
             display::mode_of(&vd.device_name)
         );
+    }
+    if let Some(p) = &preset {
+        crate::screen::apply(&vd, (w, h, hz), p);
     }
 
     let deadline = Instant::now() + Duration::from_secs(8);
@@ -1310,6 +1334,7 @@ impl InputReader {
                     crate::proto::T_VOLUME_KEY => crate::audio::volume_key(&p),
                     crate::proto::T_DECODER => on_decoder_report(&p),
                     crate::proto::T_KEY_REQUEST => on_key_request(),
+                    crate::proto::T_SCREEN_SET => crate::screen::on_tablet_command(&p),
                     crate::proto::T_SELFTEST => match crate::proto::self_test_lines(&p) {
                         Some(lines) if !lines.is_empty() => {
                             crate::log!("Tablet-Selbsttest:\n{}", lines.join("\n"));
@@ -1611,7 +1636,7 @@ impl LayoutWatcher {
                 // Auflösung in Windows geändert → Übertragung auf die neue Größe umstellen
                 if last == Some(p) {
                     let now = (p.width, p.height);
-                    if size.is_some_and(|s| s != now) {
+                    if size.is_some_and(|s| s != now) && !crate::screen::take_resized(now) {
                         crate::state::request_reconnect();
                     }
                     size = Some(now);

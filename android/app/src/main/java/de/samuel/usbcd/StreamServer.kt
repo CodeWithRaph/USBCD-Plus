@@ -27,6 +27,8 @@ class StreamServer(
     private val onCamera: (JSONObject?) -> Unit,
     /** Neue Windows-Lautstärke nach einer Lautstärketaste */
     private val onVolume: (JSONObject) -> Unit,
+    /** Stand des Tablet-Monitors in Windows (bei jeder Änderung) */
+    private val onScreen: (JSONObject) -> Unit = {},
     /** Verlustfreies Standbild vom PC (Daten, Nummer des letzten Videobilds davor) */
     private val onStill: (ByteArray, Long) -> Unit = { _, _ -> },
     /** Standbild entfernen (neues Videobild, neue Einstellungen, Verbindung beendet) */
@@ -212,6 +214,11 @@ class StreamServer(
                         val buf = ByteArray(len)
                         inp.readFully(buf)
                         onVolume(JSONObject(String(buf)))
+                    }
+                    Proto.T_SCREEN -> {
+                        val buf = ByteArray(len)
+                        inp.readFully(buf)
+                        onScreen(JSONObject(String(buf)))
                     }
                     else -> Proto.skip(inp, len)
                 }

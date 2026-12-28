@@ -22,6 +22,7 @@ mod pcinfo;
 mod notify;
 mod process;
 mod proto;
+mod screen;
 mod session;
 mod state;
 mod still;

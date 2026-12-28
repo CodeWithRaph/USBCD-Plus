@@ -441,6 +441,7 @@ fn admit_unknown(adb: &Adb, cfg: &Config, serial: &str, st: &mut Dev, launch_req
                     decoder_prompt: None,
                     stream_fallback: None,
                     webcam_camera: None,
+                    screen: None,
                 },
             );
         });

@@ -306,17 +306,17 @@ pub struct Placement {
 }
 
 impl Placement {
-    fn right(&self) -> i32 {
+    pub fn right(&self) -> i32 {
         self.x + self.width as i32
     }
-    fn bottom(&self) -> i32 {
+    pub fn bottom(&self) -> i32 {
         self.y + self.height as i32
     }
-    fn overlaps(&self, o: &Placement) -> bool {
+    pub fn overlaps(&self, o: &Placement) -> bool {
         self.x < o.right() && o.x < self.right() && self.y < o.bottom() && o.y < self.bottom()
     }
     /// Berührt eine Kante von `o` (Monitore müssen in Windows lückenlos aneinander liegen).
-    fn touches(&self, o: &Placement) -> bool {
+    pub fn touches(&self, o: &Placement) -> bool {
         let vert = (self.right() == o.x || o.right() == self.x)
             && self.y < o.bottom()
             && o.y < self.bottom();
@@ -486,8 +486,21 @@ pub fn set_mode(
     if mode_ok && pos_ok {
         return Ok(());
     }
+    set_mode_at(&d.device_name, (w, h, hz), pos)?;
+    if let Some((x, y)) = pos.filter(|_| !pos_ok) {
+        crate::log!("Tablet-Monitor an Position {x},{y} gelegt");
+    }
+    Ok(())
+}
+
+/// Auflösung, Bildrate und (falls angegeben) Lage in einem Schritt dauerhaft setzen.
+pub fn set_mode_at(
+    device: &str,
+    (w, h, hz): (u32, u32, u32),
+    pos: Option<(i32, i32)>,
+) -> Result<()> {
     unsafe {
-        let name = wide(&d.device_name);
+        let name = wide(device);
         let mut dm: DEVMODEW = zeroed();
         dm.dmSize = size_of::<DEVMODEW>() as u16;
         dm.dmPelsWidth = w;
@@ -508,16 +521,10 @@ pub fn set_mode(
             null(),
         );
         if r != DISP_CHANGE_SUCCESSFUL {
-            bail!(
-                "ChangeDisplaySettingsEx({}, {w}x{h}@{hz}) = {r}",
-                d.device_name
-            );
+            bail!("ChangeDisplaySettingsEx({device}, {w}x{h}@{hz}) = {r}");
         }
         // Änderungen anwenden
         ChangeDisplaySettingsExW(null(), null(), std::ptr::null_mut(), 0, null());
-    }
-    if let Some((x, y)) = pos.filter(|_| !pos_ok) {
-        crate::log!("Tablet-Monitor an Position {x},{y} gelegt");
     }
     Ok(())
 }
@@ -585,9 +592,11 @@ pub fn hmonitor_for(device_name: &str) -> Option<u64> {
 // wie die Windows-Anzeigeeinstellungen) – alle anderen Bildschirme bleiben, wie sie sind.
 
 use windows_sys::Win32::Devices::Display::{
-    DisplayConfigGetDeviceInfo, GetDisplayConfigBufferSizes, QueryDisplayConfig, SetDisplayConfig,
-    DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME, DISPLAYCONFIG_DEVICE_INFO_HEADER,
-    DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO, DISPLAYCONFIG_SOURCE_DEVICE_NAME,
+    DisplayConfigGetDeviceInfo, DisplayConfigSetDeviceInfo, GetDisplayConfigBufferSizes,
+    QueryDisplayConfig, SetDisplayConfig,
+    DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME, DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME,
+    DISPLAYCONFIG_DEVICE_INFO_HEADER, DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO,
+    DISPLAYCONFIG_SOURCE_DEVICE_NAME, DISPLAYCONFIG_TARGET_DEVICE_NAME,
     QDC_ALL_PATHS, QDC_ONLY_ACTIVE_PATHS, SDC_ALLOW_CHANGES, SDC_APPLY, SDC_SAVE_TO_DATABASE,
     SDC_TOPOLOGY_EXTEND, SDC_USE_SUPPLIED_DISPLAY_CONFIG,
 };
@@ -775,8 +784,182 @@ pub fn extend_all() -> Result<()> {
     Ok(())
 }
 
+// --- Alle Bildschirme und Skalierung (für screen.rs) -------------------------------------
+
+/// Ein Bildschirm im Windows-Desktop.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Screen {
+    /// z. B. "\\.\DISPLAY1" – kann nach jedem Umstecken anders sein
+    pub device: String,
+    /// Kennung des Monitors samt Anschluss ("\\?\DISPLAY#DEL41A8#…"); leer, wenn unbekannt
+    pub id: String,
+    /// Name wie in den Windows-Anzeigeeinstellungen; leer z. B. beim Laptop-Bildschirm
+    pub name: String,
+    pub place: Placement,
+    pub primary: bool,
+}
+
+/// (Kennung, Name) des Monitors an einem Anzeigepfad.
+fn target_name(p: &DISPLAYCONFIG_PATH_INFO) -> Option<(String, String)> {
+    unsafe {
+        let mut n: DISPLAYCONFIG_TARGET_DEVICE_NAME = zeroed();
+        n.header = DISPLAYCONFIG_DEVICE_INFO_HEADER {
+            r#type: DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME,
+            size: size_of::<DISPLAYCONFIG_TARGET_DEVICE_NAME>() as u32,
+            adapterId: p.targetInfo.adapterId,
+            id: p.targetInfo.id,
+        };
+        if DisplayConfigGetDeviceInfo(&mut n.header) != 0 {
+            return None;
+        }
+        Some((
+            from_wide(&n.monitorDevicePath),
+            from_wide(&n.monitorFriendlyDeviceName).trim().to_string(),
+        ))
+    }
+}
+
+/// Alle Bildschirme des Desktops, auch der Tablet-Monitor.
+pub fn screens() -> Vec<Screen> {
+    let paths = query_config(QDC_ONLY_ACTIVE_PATHS)
+        .map(|(p, _)| p)
+        .unwrap_or_default();
+    let mut v = Vec::new();
+    for i in 0..64 {
+        let Some(a) = enum_adapter(i) else { break };
+        if a.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP == 0 {
+            continue;
+        }
+        let device = from_wide(&a.DeviceName);
+        let Some(place) = placement_of(&device) else {
+            continue;
+        };
+        let (id, name) = paths
+            .iter()
+            .find(|p| source_name(p).is_some_and(|n| n.eq_ignore_ascii_case(&device)))
+            .and_then(target_name)
+            .unwrap_or_default();
+        v.push(Screen {
+            device,
+            id,
+            name,
+            place,
+            primary: a.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE != 0,
+        });
+    }
+    v
+}
+
+/// Skalierungsstufen von Windows in Prozent.
+pub const SCALES: [u32; 12] = [100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500];
+
+/// Skalierung eines Bildschirms („Größe von Text, Apps …“).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Scale {
+    pub offered: Vec<u32>,
+    pub current: u32,
+    pub recommended: u32,
+}
+
+// Windows hat keine dokumentierte Schnittstelle für die Skalierung einzelner Bildschirme.
+// Die Einstellungen-App nutzt diese beiden Anfragen; die Werte zählen Stufen ab der empfohlenen.
+const GET_DPI_SCALE: i32 = -3;
+const SET_DPI_SCALE: i32 = -4;
+
+#[repr(C)]
+struct DpiScaleGet {
+    header: DISPLAYCONFIG_DEVICE_INFO_HEADER,
+    min: i32,
+    current: i32,
+    max: i32,
+}
+
+#[repr(C)]
+struct DpiScaleSet {
+    header: DISPLAYCONFIG_DEVICE_INFO_HEADER,
+    relative: i32,
+}
+
+fn dpi_header(device: &str, kind: i32, size: usize) -> Option<DISPLAYCONFIG_DEVICE_INFO_HEADER> {
+    let (paths, _) = query_config(QDC_ONLY_ACTIVE_PATHS).ok()?;
+    let p = paths
+        .iter()
+        .find(|p| source_name(p).is_some_and(|n| n.eq_ignore_ascii_case(device)))?;
+    Some(DISPLAYCONFIG_DEVICE_INFO_HEADER {
+        r#type: kind,
+        size: size as u32,
+        adapterId: p.sourceInfo.adapterId,
+        id: p.sourceInfo.id,
+    })
+}
+
+/// Stufen relativ zur empfohlenen → Prozentwerte; None bei unplausiblen Angaben.
+fn scale_from(min: i32, current: i32, max: i32) -> Option<Scale> {
+    let rec = usize::try_from(min.checked_neg()?).ok()?;
+    let last = usize::try_from(min.checked_neg()?.checked_add(max)?).ok()?;
+    let recommended = *SCALES.get(rec)?;
+    let offered = SCALES.get(..=last)?.to_vec();
+    let now = usize::try_from(rec as i32 + current.clamp(min, max.max(min))).ok()?;
+    Some(Scale {
+        current: *offered.get(now)?,
+        offered,
+        recommended,
+    })
+}
+
+pub fn scale_of(device: &str) -> Option<Scale> {
+    let mut g = DpiScaleGet {
+        header: dpi_header(device, GET_DPI_SCALE, size_of::<DpiScaleGet>())?,
+        min: 0,
+        current: 0,
+        max: 0,
+    };
+    if unsafe { DisplayConfigGetDeviceInfo(&mut g.header) } != 0 {
+        return None;
+    }
+    scale_from(g.min, g.current, g.max)
+}
+
+/// Skalierung setzen; gilt sofort und bleibt in Windows gespeichert.
+pub fn set_scale(device: &str, percent: u32) -> Result<()> {
+    let index = |p: u32| SCALES.iter().position(|s| *s == p).map(|i| i as i32);
+    let s = scale_of(device).ok_or_else(|| anyhow::anyhow!("Skalierung nicht lesbar"))?;
+    let (Some(want), Some(rec)) = (
+        index(percent).filter(|_| s.offered.contains(&percent)),
+        index(s.recommended),
+    ) else {
+        bail!("{percent} % wird nicht angeboten");
+    };
+    let r = DpiScaleSet {
+        header: dpi_header(device, SET_DPI_SCALE, size_of::<DpiScaleSet>())
+            .ok_or_else(|| anyhow::anyhow!("kein Anzeigepfad für {device}"))?,
+        relative: want - rec,
+    };
+    let e = unsafe { DisplayConfigSetDeviceInfo(&r.header) };
+    if e != 0 {
+        bail!("DisplayConfigSetDeviceInfo({percent} %) = {e}");
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn scale_steps() {
+        // empfohlen 150 %, gewählt 200 %, höchstens 225 %
+        let s = scale_from(-2, 2, 3).unwrap();
+        assert_eq!(s.offered, [100, 125, 150, 175, 200, 225]);
+        assert_eq!((s.current, s.recommended), (200, 150));
+        // gemerkter Wert außerhalb des Angebots: begrenzt
+        assert_eq!(scale_from(0, 5, 1).unwrap().current, 125);
+        assert_eq!(scale_from(1, 0, 0), None);
+        assert_eq!(scale_from(-2, 0, 50), None);
+        // Größen, an denen Windows die Anfragen erkennt
+        assert_eq!(size_of::<DpiScaleGet>(), 32);
+        assert_eq!(size_of::<DpiScaleSet>(), 24);
+    }
+
+
     use super::*;
 
     const MAIN: Placement = Placement {

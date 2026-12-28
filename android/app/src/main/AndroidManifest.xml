@@ -11,6 +11,9 @@
          einmaliger Erlaubnis in den Tablet-Einstellungen) -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
+    <!-- stille Benachrichtigung, die die Bildschirm-Einstellungen öffnet -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:allowBackup="false"
         android:hardwareAccelerated="true"

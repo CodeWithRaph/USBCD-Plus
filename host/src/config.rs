@@ -164,6 +164,10 @@ pub struct KnownDevice {
     /// „Kamera für die Webcam“). Fehlt die Zeile, nimmt USBCD die Frontkamera.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub webcam_camera: Option<String>,
+    /// Auflösung, Skalierung und Lage des Tablet-Monitors, eingestellt auf dem Tablet
+    /// (siehe screen.rs; Abschnitt löschen = Windows entscheidet)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub screen: Option<crate::screen::ScreenPreset>,
 }
 
 fn is_zero(v: &u32) -> bool {

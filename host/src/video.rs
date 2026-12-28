@@ -597,6 +597,12 @@ fn send_side_messages(
             failed = Some(e);
         }
     }
+    // Stand des Tablet-Monitors für die Einstellungen auf dem Tablet
+    if let Some(v) = crate::screen::take_report() {
+        if let Err(e) = crate::proto::write_frame(sock, crate::proto::T_SCREEN, v.as_bytes()) {
+            failed = Some(e);
+        }
+    }
     // Webcam: Tablet-Kamera nur einschalten, während eine App sie benutzt
     let cam = crate::camera::control_json();
     if cam != *cam_sent {
