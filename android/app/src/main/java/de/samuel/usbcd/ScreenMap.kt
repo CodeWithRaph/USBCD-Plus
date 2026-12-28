@@ -18,10 +18,10 @@ import android.view.View
 class ScreenMap(context: Context, private val onDrop: (x: Int, y: Int) -> Unit) : View(context) {
     private val density = resources.displayMetrics.density
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val textSize = android.util.TypedValue.applyDimension(
+        android.util.TypedValue.COMPLEX_UNIT_SP, 13f, resources.displayMetrics
+    )
     private val label = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = android.util.TypedValue.applyDimension(
-            android.util.TypedValue.COMPLEX_UNIT_SP, 13f, resources.displayMetrics
-        )
         typeface = Fonts.get(context, 500)
         textAlign = Paint.Align.CENTER
     }
@@ -81,7 +81,11 @@ class ScreenMap(context: Context, private val onDrop: (x: Int, y: Int) -> Unit) 
         fill.color = color
         canvas.drawRoundRect(r.left + gap, r.top + gap, r.right - gap, r.bottom - gap, corner, corner, fill)
         label.color = text
-        val shown = TextUtils.ellipsize(name, label, r.width() - 12f * density, TextUtils.TruncateAt.END)
+        // lange Namen erst verkleinern, dann kürzen
+        val room = r.width() - 12f * density
+        label.textSize = textSize
+        label.textSize = (textSize * room / label.measureText(name)).coerceIn(textSize * 0.7f, textSize)
+        val shown = TextUtils.ellipsize(name, label, room, TextUtils.TruncateAt.END)
         canvas.drawText(shown.toString(), r.centerX(), r.centerY() - (label.ascent() + label.descent()) / 2f, label)
     }
 
