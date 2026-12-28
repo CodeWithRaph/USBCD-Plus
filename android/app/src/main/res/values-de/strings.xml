@@ -14,4 +14,22 @@ auch nicht in kleinerer Auflösung. Details stehen im USBCD-Log auf dem PC.</str
     <string name="volume_level">Lautstärke %1$d %%</string>
     <string name="volume_muted">Stumm</string>
     <string name="dnd_permission">USBCD: Bitte Zugriff auf „Nicht stören“ erlauben, damit keine Benachrichtigungen über dem Bild erscheinen.</string>
+    <string name="screen_title">Bildschirm einstellen</string>
+    <string name="screen_close">Schließen</string>
+    <string name="screen_hint">Ziehe das Tablet dorthin, wo es neben deinen Bildschirmen steht.</string>
+    <string name="screen_mirrored">Windows spiegelt die Anzeige. Zum Einstellen Windows-Taste + P → Erweitern wählen.</string>
+    <string name="screen_fixed">Das Tablet ist in Windows der Hauptbildschirm, seine Lage lässt sich hier nicht ändern.</string>
+    <string name="screen_tablet">Tablet</string>
+    <string name="screen_main">Hauptbildschirm</string>
+    <string name="screen_other">Bildschirm</string>
+    <string name="screen_resolution">Auflösung</string>
+    <string name="screen_scale">Skalierung</string>
+    <string name="screen_scale_down">Skalierung verkleinern</string>
+    <string name="screen_scale_up">Skalierung vergrößern</string>
+    <string name="screen_recommended">empfohlen</string>
+    <string name="screen_brightness">Helligkeit</string>
+    <string name="screen_lock">Immer so beibehalten</string>
+    <string name="screen_lock_detail">USBCD stellt es für dieses Tablet wieder her, egal welche Bildschirme angeschlossen sind.</string>
+    <string name="screen_notice">USBCD läuft</string>
+    <string name="screen_notice_detail">Antippen: Auflösung, Skalierung, Lage und Helligkeit einstellen</string>
 </resources>

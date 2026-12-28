@@ -171,7 +171,21 @@ Konto.
 * **Einzige Verbindung ins Internet** ist die [Update-Prüfung](#updates) bei GitHub. GitHub sieht dabei wie bei
   jedem Webseitenaufruf deine IP-Adresse; dafür gilt die Datenschutzerklärung von GitHub. Ausschalten: Menü →
   *Automatisch nach Updates suchen*.
-* **Webcam:** nur, wenn du *Kamera des Tablets als Webcam* einschaltest, und nur die Kamera, die du gewählt hast –
+* **Bildschirm-Einstellungen auf dem Tablet:** Solange die App offen ist, steht eine stille Benachrichtigung in der
+Benachrichtigungsleiste des Tablets. Im Vollbild ist sie nicht zu sehen: vom oberen Rand herunterwischen und *USBCD
+läuft* antippen. Die Einstellungen öffnen sich neben dem Bild, das weiterläuft; daneben tippen oder „Zurück“ schließt sie.
+* **Lage:** das Tablet dorthin ziehen, wo es neben den Bildschirmen steht – wie in den Windows-Anzeigeeinstellungen.
+* **Auflösung, Skalierung und Helligkeit** wirken sofort.
+* **Immer so beibehalten** (nach der ersten Änderung an): Windows merkt sich die Anordnung für jede Kombination von
+  Bildschirmen getrennt. USBCD speichert sie dagegen für dieses Tablet und stellt sie wieder her, sobald Windows sie
+  ändert – auch nach einer Änderung in den Windows-Anzeigeeinstellungen. Die Lage ist relativ zu einem Nachbarbildschirm
+  gespeichert. Ist der nicht angeschlossen, zählt dieselbe Seite des Hauptbildschirms; ist die Stelle belegt, rückt das
+  Tablet weiter nach außen. Andere Bildschirme werden nie verschoben. Schalter aus = Windows entscheidet wieder.
+* Solange Windows spiegelt, lässt sich nichts ändern. Ist das Tablet der Hauptbildschirm, steht seine Lage fest.
+* Ab Android 13 fragt das Tablet einmal, ob USBCD Benachrichtigungen zeigen darf. Abgelehnt? Tablet-Einstellungen →
+  Apps → USBCD → Benachrichtigungen.
+
+**Webcam:** nur, wenn du *Kamera des Tablets als Webcam* einschaltest, und nur die Kamera, die du gewählt hast –
   die Frontkamera, außer du wählst unter *Kamera für die Webcam* eine andere. Die Bilder bekommt nur die App, in der
   du „USBCD Tablet Webcam“ auswählst.
 * **Einstellungen und Log** (`usbcd.toml`, `usbcd.log`, `diagnose.txt`) liegen nur auf deinem PC unter
@@ -337,6 +351,7 @@ Wenn ja, erscheint eine Benachrichtigung mit **Jetzt aktualisieren**, **Was ist 
 | `volume_mode` | `"auto"` | `manual` / `off`, falls die Windows-Lautstärke doppelt bzw. gar nicht wirkt |
 | `hide_cable_output` | `true` | Aufnahmeseite „CABLE Output“ ausblenden (Programme können den Tablet-Ton dann nicht als Mikrofon aufnehmen) |
 | `display_position` | – | Wird automatisch gemerkt, wenn du den Tablet-Monitor in den Windows-Anzeigeeinstellungen verschiebst; Zeile löschen = wieder „rechts neben dem Hauptbildschirm“ |
+| `screen` | – | je Tablet unter `[devices.….screen]`: Auflösung, Skalierung und Lage (eingestellt auf dem Tablet, Vorrang vor `display_position`); `locked = false` oder Abschnitt löschen = Windows entscheidet |
 | `tablet_input` | `true` | Touch und S Pen steuern Windows (auch im Menü) |
 | `pen_pressure` | `"linear"` | Druckkurve des S Pen: `soft` / `linear` / `hard` (auch im Menü) |
 | `pen_button` | `"right_click"` | Seitentaste des S Pen: `right_click` / `eraser` (auch im Menü) |

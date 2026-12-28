@@ -16,4 +16,22 @@ not even at a lower resolution. Details are in the USBCD log on the PC.</string>
     <string name="volume_level">Volume %1$d %%</string>
     <string name="volume_muted">Muted</string>
     <string name="dnd_permission">USBCD: Please allow “Do Not Disturb” access so notifications don’t cover the screen.</string>
+    <string name="screen_title">Screen settings</string>
+    <string name="screen_close">Close</string>
+    <string name="screen_hint">Drag the tablet to where it stands next to your screens.</string>
+    <string name="screen_mirrored">Windows is mirroring the screens. Choose Windows key + P → Extend to change these settings.</string>
+    <string name="screen_fixed">The tablet is the main display in Windows, so its position cannot be changed here.</string>
+    <string name="screen_tablet">Tablet</string>
+    <string name="screen_main">Main screen</string>
+    <string name="screen_other">Screen</string>
+    <string name="screen_resolution">Resolution</string>
+    <string name="screen_scale">Scale</string>
+    <string name="screen_scale_down">Smaller scale</string>
+    <string name="screen_scale_up">Larger scale</string>
+    <string name="screen_recommended">recommended</string>
+    <string name="screen_brightness">Brightness</string>
+    <string name="screen_lock">Always keep this setup</string>
+    <string name="screen_lock_detail">USBCD restores it for this tablet, whichever other screens are connected.</string>
+    <string name="screen_notice">USBCD is running</string>
+    <string name="screen_notice_detail">Tap to change resolution, scale, position and brightness</string>
 </resources>
