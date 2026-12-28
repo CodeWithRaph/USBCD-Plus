@@ -36,7 +36,7 @@ pub const T_SETTINGS: u8 = 0x04;
 pub const T_AUTH: u8 = 0x05;
 pub const T_CHALLENGE: u8 = 0x06;
 pub const T_AUTH_OK: u8 = 0x07;
-/// Tablet → PC: Touch-/Stift-Ereignis (siehe input.rs)
+/// Tablet → PC: Touch-/Stift-Ereignis (siehe input.rs) oder Taste (siehe keyboard.rs)
 pub const T_INPUT: u8 = 0x08;
 /// PC → Tablet: [u64 Zeitstempel ns][u32 letzte Laufzeit µs] – Tablet antwortet mit PONG
 pub const T_PING: u8 = 0x09;

@@ -166,7 +166,7 @@ steuern. Tipp: USB-Debugging ausschalten, wenn du USBCD länger nicht brauchst, 
 USBCD sammelt keine Daten und schickt nichts an den Herausgeber oder an Dritte. Es gibt keine Telemetrie, keine Werbung und kein
 Konto.
 
-* **Bild, Ton, Touch, Stift und Webcam** laufen nur über das USB-Kabel zwischen PC und Tablet (über adb, auf beiden
+* **Bild, Ton, Touch, Stift, Tastatur und Webcam** laufen nur über das USB-Kabel zwischen PC und Tablet (über adb, auf beiden
   Seiten nur an `127.0.0.1`). Nichts davon geht ins Internet, nichts wird aufgezeichnet.
 * **Einzige Verbindung ins Internet** ist die [Update-Prüfung](#updates) bei GitHub. GitHub sieht dabei wie bei
   jedem Webseitenaufruf deine IP-Adresse; dafür gilt die Datenschutzerklärung von GitHub. Ausschalten: Menü →
@@ -216,6 +216,7 @@ USBCD läuft als **Symbol im Infobereich der Taskleiste** (ggf. unter ^). Klick 
 | Geräte | alle bekannten Geräte; Haken = als Bildschirm verwenden, Klick schaltet um. Neue Geräte stehen hier mit „Neu: … – als Bildschirm verwenden“ |
 | Ton zum Tablet übertragen | Ton-Übertragung ein/aus |
 | Touch und Stift am Tablet | Finger und S Pen bedienen Windows auf dem Tablet-Monitor (Standard: an) |
+| Tastatur des Tablets | eine Tastatur am Tablet schreibt in Windows (Standard: an) – siehe unten |
 | Stiftdruck | Weich (wenig Kraft nötig) · Linear (Standard) · Hart (feiner bei leichtem Druck) |
 | Seitentaste des Stifts | Rechtsklick (Standard, auch per Klick in der Luft) · Radierer, solange gedrückt |
 | Info-Anzeige auf dem Tablet | Bilder/s, Datenrate, Dekodierzeit und USB-Laufzeit oben links (Standard: aus) |
@@ -282,6 +283,16 @@ Finger bis kurz nach dem Absetzen des Stifts ignoriert.
 * Samsung öffnet beim Drücken der S-Pen-Taste im Schweben „Air Command“. Soll die Taste nur in Windows wirken,
   schaltest du das unter *Einstellungen → Erweiterte Funktionen → S Pen → Air Command* ab.
 
+**Tastatur:** Eine Tastatur am Tablet (Folio mit Pogo-Pins, Bluetooth) schreibt in Windows, solange das Bild zu sehen
+ist – in dem Fenster, das den Fokus hat, egal auf welchem Monitor.
+* USBCD schickt die Lage der Taste, wie eine PC-Tastatur. Welches Zeichen erscheint, bestimmt das Tastaturlayout von
+  **Windows**; stell dort das Layout ein, das auf den Tasten steht (z. B. Französisch bei AZERTY).
+* Einige Tasten behält Android für sich und gibt sie nie an Apps weiter: meist die Windows-/Suchtaste, Home, Alt + Tab
+  und Helligkeit. Für Lautstärketasten gilt *Lautstärketasten des Tablets regeln den Tablet-Lautsprecher*.
+* Strg + Alt + Entf und Fenster mit Administratorrechten lassen sich wie bei Touch und Stift nicht bedienen.
+* Ein Touchpad an der Tastatur wird noch nicht unterstützt.
+* Eine Taste tut nichts? Steht in `usbcd.log` „Taste … ist unbekannt“, bitte die Nummer melden.
+
 **Webcam:** Mit *Kamera des Tablets als Webcam* erscheint in Windows 11 die Kamera „USBCD Tablet Webcam“. Du
 wählst sie in der jeweiligen App selbst aus (Teams, Discord, Zoom, Browser, Windows-Kamera-App) – USBCD macht sie nie
 zur Standardkamera.
@@ -338,6 +349,7 @@ Wenn ja, erscheint eine Benachrichtigung mit **Jetzt aktualisieren**, **Was ist 
 | `hide_cable_output` | `true` | Aufnahmeseite „CABLE Output“ ausblenden (Programme können den Tablet-Ton dann nicht als Mikrofon aufnehmen) |
 | `display_position` | – | Wird automatisch gemerkt, wenn du den Tablet-Monitor in den Windows-Anzeigeeinstellungen verschiebst; Zeile löschen = wieder „rechts neben dem Hauptbildschirm“ |
 | `tablet_input` | `true` | Touch und S Pen steuern Windows (auch im Menü) |
+| `tablet_keyboard` | `true` | Tastatur des Tablets schreibt in Windows (auch im Menü) |
 | `pen_pressure` | `"linear"` | Druckkurve des S Pen: `soft` / `linear` / `hard` (auch im Menü) |
 | `pen_button` | `"right_click"` | Seitentaste des S Pen: `right_click` / `eraser` (auch im Menü) |
 | `show_stats` | `false` | Info-Anzeige auf dem Tablet (auch im Menü) |

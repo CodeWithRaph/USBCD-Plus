@@ -14,6 +14,7 @@ mod edid;
 mod helper;
 mod i18n;
 mod input;
+mod keyboard;
 mod ladder;
 mod log;
 mod nal;

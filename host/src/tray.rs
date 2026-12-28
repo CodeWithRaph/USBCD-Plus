@@ -230,6 +230,7 @@ const ID_UPDCHECK: usize = 58;
 /// „USBCD unterstützen“ – öffnet die Spendenseite im Browser
 const ID_SUPPORT: usize = 59;
 const SUPPORT_URL: &str = "https://buymeacoffee.com/unusual_paper97";
+const ID_KEYBOARD: usize = 90;
 const ID_DEV_BASE: usize = 100; // 100.. → Geräte im Untermenü
 const ID_DEV_NONE: usize = 99;
 const COPYDATA_URI: usize = 0x5553_4244; // "USBD"
@@ -520,6 +521,12 @@ unsafe fn show_menu(hwnd: HWND) {
         check(cfg.tablet_input),
         ID_INPUT,
         tr("Touch und Stift am Tablet", "Touch and pen on the tablet"),
+    );
+    append(
+        m,
+        check(cfg.tablet_keyboard),
+        ID_KEYBOARD,
+        tr("Tastatur des Tablets", "Tablet keyboard"),
     );
     append(
         m,
@@ -834,6 +841,10 @@ fn handle_setting(id: usize) -> bool {
         }
         ID_INPUT => {
             update(|c| c.tablet_input = !c.tablet_input);
+            crate::state::mark_settings_dirty();
+        }
+        ID_KEYBOARD => {
+            update(|c| c.tablet_keyboard = !c.tablet_keyboard);
             crate::state::mark_settings_dirty();
         }
         ID_STATS => {

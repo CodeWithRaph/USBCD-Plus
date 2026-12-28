@@ -1233,7 +1233,7 @@ fn is_native(device: &str, w: u32, h: u32) -> bool {
     matches!(display::mode_of(device), Some((mw, mh, _)) if (mw, mh) == (w, h))
 }
 
-/// Liest, was das Tablet auf der Video-Verbindung zurückschickt: Touch/Stift, PONG,
+/// Liest, was das Tablet auf der Video-Verbindung zurückschickt: Touch/Stift, Tastatur, PONG,
 /// Lautstärketasten und die Bilder der Tablet-Kamera (Webcam).
 /// So lange darf das Tablet schweigen, nachdem es auf den ersten PING geantwortet hat
 /// (es antwortet sonst jede Sekunde).
@@ -1251,6 +1251,7 @@ impl InputReader {
         crate::camera::session_started();
         std::thread::spawn(move || {
             let mut injector: Option<crate::input::Injector> = None;
+            let mut keyboard = crate::keyboard::Keyboard::default();
             // Wächter wie in der App: Sobald das Tablet auf den ersten PING geantwortet hat,
             // meldet es sich mindestens jede Sekunde. Kommt IDLE lang gar nichts, hängt die
             // Gegenstelle – Verbindung beenden statt ewig zu warten.
@@ -1279,6 +1280,14 @@ impl InputReader {
                 match t {
                     crate::proto::T_INPUT => {
                         let c = crate::config::current();
+                        if let Some(key) = crate::keyboard::parse(&p) {
+                            if c.tablet_keyboard {
+                                keyboard.handle(key);
+                            } else {
+                                keyboard.release_all(); // ausgeschaltet: nichts hängen lassen
+                            }
+                            continue;
+                        }
                         if !c.tablet_input {
                             injector = None; // ausgeschaltet: offene Berührungen beenden
                             continue;
