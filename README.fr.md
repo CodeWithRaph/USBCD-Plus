@@ -29,6 +29,52 @@ affiche de nouveau l'écran de la tablette.
 Langue : français, anglais ou allemand. L'installation propose la langue de Windows, le programme Windows et
 l'application de la tablette suivent chacun la langue de leur système. Le journal technique (`usbcd.log`) est en allemand.
 
+## Ce que ce fork ajoute (USBCD-Plus)
+
+USBCD-Plus est un fork personnel de [USBCD](https://github.com/samuelgoestomars2607/USBCD), de Samuel E. Ramirez, basé sur la
+version 0.6.29. Trois choses changent par rapport au projet d'origine :
+
+* **Un réglage d'écran qui reste.** Windows retient une disposition différente pour chaque combinaison d'écrans : la
+  tablette peut donc changer de place quand on branche d'autres écrans. Ici, la résolution, l'échelle et la position sont
+  enregistrées pour la tablette et rétablies chaque fois que Windows les change. Tout se règle sur la tablette, luminosité
+  comprise, depuis une notification présente tant que l'application est ouverte. Voir
+  [Réglages de l'écran](#réglages-de-lécran-sur-la-tablette).
+* **Le clavier physique de la tablette.** Ce que l'on tape sur un clavier branché à la tablette s'écrit dans Windows.
+  Voir [Clavier](#clavier).
+* **Le français.** Le programme Windows, l'application de la tablette, l'installateur et ce guide existent en français,
+  en plus de l'anglais et de l'allemand.
+
+<p align="center">
+  <img src="docs/usbcd-screen-settings-fr.png" width="420" alt="Panneau « Écran de cet appareil » : plan des écrans, résolution, échelle, luminosité et option Toujours garder ce réglage">
+</p>
+
+*Le panneau de réglage, généré par le code de l'application aux dimensions de la tablette de référence (Android simulé,
+écrans d'exemple).*
+
+### Tablette de référence
+
+Les ajouts de ce fork sont conçus pour la **Lenovo Idea Tab 11"** et son clavier :
+
+| | Lenovo Idea Tab 11" |
+|---|---|
+| Modèle | TB336FU (version Wi-Fi) |
+| Écran | 11", 2560 × 1600 (16:10), 90 Hz |
+| Puce | MediaTek Dimensity 6300 |
+| Système | Android 15 ou plus récent |
+| USB | USB-C, USB 2.0 |
+| Clavier | Lenovo Folio Keyboard for Idea Tab, relié par 3 contacts (pogo pins) |
+
+Source : [fiche technique de Lenovo](https://psref.lenovo.com/syspool/Sys/PDF/Lenovo_Tablets/Idea_Tab/Idea_Tab_Spec.pdf).
+Les autres tablettes Android 8.0 ou plus récentes restent prises en charge.
+
+**État des essais :** le code compile et les tests automatiques passent, mais les ajouts n'ont pas encore été essayés sur
+la vraie tablette reliée à un PC Windows. C'est pourquoi elle ne figure pas parmi les
+[tablettes testées](README.md#tested-tablets).
+
+> **Mises à jour :** la recherche automatique suit le projet d'origine. Installer une de ses versions remplacerait
+> USBCD-Plus et ses ajouts. Décochez *Rechercher les mises à jour automatiquement* dans le menu et prenez les nouvelles
+> versions dans les [releases de ce fork](../../releases).
+
 ## Configuration requise
 
 * Windows 11 (64 bits).
@@ -95,7 +141,9 @@ USBCD est une **icône dans la zone de notification** (parfois sous ^). Un clic 
 * **Démarrage automatique :** il passe par le Planificateur de tâches, USBCD n'apparaît donc pas dans *Gestionnaire des
   tâches → Applications de démarrage*.
 
-**Réglages de l'écran sur la tablette :** tant que l'application est ouverte, une notification silencieuse reste
+### Réglages de l'écran sur la tablette
+
+Tant que l'application est ouverte, une notification silencieuse reste
 présente et indique la résolution, l'échelle et la luminosité. Elle est cachée en plein écran : balayez depuis le bord
 supérieur et touchez *Régler l'écran de cet appareil*. Les réglages s'ouvrent à côté de l'image, qui continue ; touchez
 à côté ou revenez en arrière pour les fermer.
@@ -113,14 +161,18 @@ supérieur et touchez *Régler l'écran de cet appareil*. Les réglages s'ouvren
 * Android 13 ou plus récent demande une fois si USBCD peut afficher des notifications. En cas de refus : Paramètres →
   Applications → USBCD → Notifications.
 
-**Tactile et stylet :** le stylet arrive dans Windows comme un vrai stylet, avec pression, survol, bouton latéral et, si
+### Tactile et stylet
+
+Le stylet arrive dans Windows comme un vrai stylet, avec pression, survol, bouton latéral et, si
 le stylet la fournit, inclinaison. Les doigts touchent, glissent et font défiler ; pendant le dessin, la paume est ignorée.
 * Les programmes qui ne connaissent que l'ancien pilote WinTab ne reçoivent pas la pression.
 * Windows interdit au tactile et au stylet de commander les fenêtres ouvertes avec des droits d'administrateur.
 * Samsung ouvre *Air Command* avec le bouton du S Pen. Pour le réserver à Windows, désactivez-le dans les paramètres du
   S Pen de la tablette.
 
-**Clavier :** un clavier branché à la tablette (étui à contacts, Bluetooth) écrit dans Windows tant que l'image est
+### Clavier
+
+Un clavier branché à la tablette (étui à contacts, Bluetooth) écrit dans Windows tant que l'image est
 affichée, dans la fenêtre active, quel que soit l'écran.
 * USBCD envoie la position de la touche, comme un clavier de PC. Le caractère dépend de la disposition choisie dans
   **Windows** : prenez celle qui est imprimée sur les touches (Français pour un clavier AZERTY).
@@ -129,12 +181,17 @@ affichée, dans la fenêtre active, quel que soit l'écran.
 * Le pavé tactile d'un clavier n'est pas encore pris en charge.
 * Une touche ne fait rien ? Si `usbcd.log` contient « Taste … ist unbekannt », signalez ce numéro.
 
-**Webcam :** activez *Caméra de la tablette comme webcam*, puis choisissez « USBCD Tablet Webcam » dans Teams, Discord,
+### Webcam
+
+Activez *Caméra de la tablette comme webcam*, puis choisissez « USBCD Tablet Webcam » dans Teams, Discord,
 Zoom ou le navigateur. La caméra avant est utilisée, sauf autre choix sous *Caméra pour la webcam*. Elle ne fonctionne
 que lorsqu'une application l'utilise. La tablette demande une fois l'accès à la caméra. Image : 1280×720, jusqu'à
 30 images/s. Teams est difficile avec les caméras virtuelles en général.
 
 ## Mises à jour
+
+**Avec USBCD-Plus, désactivez cette recherche** : elle suit le projet d'origine, dont les versions n'ont pas les ajouts de
+ce fork (voir [plus haut](#ce-que-ce-fork-ajoute-usbcd-plus)).
 
 Peu après le démarrage, puis une fois par jour, USBCD cherche une nouvelle version dans le projet GitHub de l'éditeur.
 Une notification propose **Mettre à jour**, **Quoi de neuf ?** et **Ignorer cette version**. Rien ne s'installe sans votre

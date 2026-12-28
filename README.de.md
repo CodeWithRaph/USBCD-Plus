@@ -31,6 +31,52 @@ Windows den Tablet-Monitor wieder anzeigt.
 
 Sprache: Deutsch, Englisch oder Französisch – Setup, Windows-Programm und Tablet-App richten sich nach der jeweiligen Systemsprache.
 
+## USBCD-Plus: Was dieser Fork ergänzt
+
+USBCD-Plus ist ein persönlicher Fork von [USBCD](https://github.com/samuelgoestomars2607/USBCD) von Samuel E. Ramirez, auf Grundlage
+von Version 0.6.29. Drei Dinge sind anders als im ursprünglichen Projekt:
+
+* **Eine Bildschirm-Einstellung, die bleibt.** Windows merkt sich für jede Kombination von Bildschirmen eine eigene
+  Anordnung; das Tablet kann deshalb verrutschen, wenn andere Bildschirme angeschlossen werden. Hier werden Auflösung,
+  Skalierung und Lage für das Tablet gespeichert und wiederhergestellt, sobald Windows sie ändert. Eingestellt wird alles
+  auf dem Tablet, auch die Helligkeit, über eine Benachrichtigung, die da ist, solange die App offen ist. Siehe
+  [Bildschirm-Einstellungen auf dem Tablet](#bildschirm-einstellungen-auf-dem-tablet).
+* **Die Tastatur des Tablets.** Was du auf einer Tastatur am Tablet tippst, kommt in Windows an. Siehe
+  [Tastatur](#tastatur).
+* **Französisch.** Windows-Programm, Tablet-App, Setup und [Anleitung](README.fr.md) gibt es zusätzlich zu Deutsch und
+  Englisch auch auf Französisch.
+
+<p align="center">
+  <img src="docs/usbcd-screen-settings-de.png" width="420" alt="Einstellungen „Bildschirm dieses Geräts“: Anordnung der Bildschirme, Auflösung, Skalierung, Helligkeit und Schalter Immer so beibehalten">
+</p>
+
+*Die Einstellungen, vom Code der App in der Größe des Referenz-Tablets gezeichnet (simuliertes Android,
+Beispiel-Bildschirme).*
+
+### Referenz-Tablet
+
+Die Ergänzungen dieses Forks sind auf das **Lenovo Idea Tab 11"** und seine Tastatur ausgelegt:
+
+| | Lenovo Idea Tab 11" |
+|---|---|
+| Modell | TB336FU (WLAN-Version) |
+| Display | 11", 2560 × 1600 (16:10), 90 Hz |
+| Chip | MediaTek Dimensity 6300 |
+| System | Android 15 oder neuer |
+| USB | USB-C, USB 2.0 |
+| Tastatur | Lenovo Folio Keyboard for Idea Tab, über 3 Pogo-Pins verbunden |
+
+Quelle: [Datenblatt von Lenovo](https://psref.lenovo.com/syspool/Sys/PDF/Lenovo_Tablets/Idea_Tab/Idea_Tab_Spec.pdf).
+Andere Tablets ab Android 8.0 werden weiterhin unterstützt.
+
+**Teststand:** Der Code lässt sich bauen und die automatischen Tests laufen durch, aber die Ergänzungen wurden noch nicht
+auf dem echten Tablet an einem Windows-PC ausprobiert. Deshalb steht es nicht unter
+[Getestete Tablets](#getestete-tablets).
+
+> **Updates:** Die automatische Prüfung folgt dem ursprünglichen Projekt. Eine Version von dort würde USBCD-Plus samt
+> Ergänzungen ersetzen. Schalte *Automatisch nach Updates suchen* im Menü aus und hole neue Versionen aus den
+> [Releases dieses Forks](../../releases).
+
 ## Voraussetzungen
 
 * Windows 11 (64 Bit). Linux-Unterstützung ist geplant, einen Termin gibt es noch nicht.
@@ -171,25 +217,7 @@ Konto.
 * **Einzige Verbindung ins Internet** ist die [Update-Prüfung](#updates) bei GitHub. GitHub sieht dabei wie bei
   jedem Webseitenaufruf deine IP-Adresse; dafür gilt die Datenschutzerklärung von GitHub. Ausschalten: Menü →
   *Automatisch nach Updates suchen*.
-* **Bildschirm-Einstellungen auf dem Tablet:** Solange die App offen ist, steht eine stille Benachrichtigung in der
-Benachrichtigungsleiste des Tablets und zeigt Auflösung, Skalierung und Helligkeit. Im Vollbild ist sie nicht zu sehen:
-vom oberen Rand herunterwischen und *Bildschirm dieses Geräts einstellen* antippen. Die Einstellungen öffnen sich neben dem
-Bild, das weiterläuft; daneben tippen oder „Zurück“ schließt sie.
-* **Lage:** *Dieses Gerät* dorthin ziehen, wo es neben den Bildschirmen steht – wie in den Windows-Anzeigeeinstellungen.
-* **Auflösung und Skalierung:** Erst *Anwenden* ändert etwas, *Verwerfen* nimmt die Auswahl zurück. Nach einer neuen
-  Auflösung oder Skalierung fragt das Tablet *Diese Anzeige behalten?* – ohne Antwort kommt nach 15 Sekunden die
-  vorherige zurück.
-* **Helligkeit** wirkt sofort.
-* **Immer so beibehalten** (standardmäßig an): Windows merkt sich die Anordnung für jede Kombination von
-  Bildschirmen getrennt. Mit *Anwenden* speichert USBCD sie dagegen für dieses Tablet und stellt sie wieder her, sobald Windows sie
-  ändert – auch nach einer Änderung in den Windows-Anzeigeeinstellungen. Die Lage ist relativ zu einem Nachbarbildschirm
-  gespeichert. Ist der nicht angeschlossen, zählt dieselbe Seite des Hauptbildschirms; ist die Stelle belegt, rückt das
-  Tablet weiter nach außen. Andere Bildschirme werden nie verschoben. Schalter aus = Windows entscheidet wieder.
-* Solange Windows spiegelt, lässt sich nichts ändern. Ist das Tablet der Hauptbildschirm, steht seine Lage fest.
-* Ab Android 13 fragt das Tablet einmal, ob USBCD Benachrichtigungen zeigen darf. Abgelehnt? Tablet-Einstellungen →
-  Apps → USBCD → Benachrichtigungen.
-
-**Webcam:** nur, wenn du *Kamera des Tablets als Webcam* einschaltest, und nur die Kamera, die du gewählt hast –
+* **Webcam:** nur, wenn du *Kamera des Tablets als Webcam* einschaltest, und nur die Kamera, die du gewählt hast –
   die Frontkamera, außer du wählst unter *Kamera für die Webcam* eine andere. Die Bilder bekommt nur die App, in der
   du „USBCD Tablet Webcam“ auswählst.
 * **Einstellungen und Log** (`usbcd.toml`, `usbcd.log`, `diagnose.txt`) liegen nur auf deinem PC unter
@@ -285,7 +313,9 @@ USBCD läuft als **Symbol im Infobereich der Taskleiste** (ggf. unter ^). Klick 
   <img src="docs/usbcd-pen.gif" width="100%" alt="Der S Pen auf dem Tablet: Linie mit Druckstufen, Klick auf die Seitentaste öffnet das Rechtsklick-Menü, Radierer bei gehaltener Taste">
 </p>
 
-**Touch und S Pen:** Der Stift kommt in Windows als echter Stift an – mit Druckstufen, Schweben (der Mauszeiger
+### Touch und S Pen
+
+Der Stift kommt in Windows als echter Stift an – mit Druckstufen, Schweben (der Mauszeiger
 folgt dem Stift, ohne zu klicken), Seitentaste und, falls der Stift sie meldet, Neigung. Das gilt für
 alle Programme, die Windows-Stifteingabe („Windows Ink“) nutzen, z. B. Affinity, Krita, Photoshop, OneNote, Browser.
 Finger tippen, ziehen und scrollen wie auf einem Touch-Bildschirm. Liegt beim Zeichnen der Handballen auf, werden
@@ -301,7 +331,9 @@ Finger bis kurz nach dem Absetzen des Stifts ignoriert.
 * Samsung öffnet beim Drücken der S-Pen-Taste im Schweben „Air Command“. Soll die Taste nur in Windows wirken,
   schaltest du das unter *Einstellungen → Erweiterte Funktionen → S Pen → Air Command* ab.
 
-**Tastatur:** Eine Tastatur am Tablet (Folio mit Pogo-Pins, Bluetooth) schreibt in Windows, solange das Bild zu sehen
+### Tastatur
+
+Eine Tastatur am Tablet (Folio mit Pogo-Pins, Bluetooth) schreibt in Windows, solange das Bild zu sehen
 ist – in dem Fenster, das den Fokus hat, egal auf welchem Monitor.
 * USBCD schickt die Lage der Taste, wie eine PC-Tastatur. Welches Zeichen erscheint, bestimmt das Tastaturlayout von
   **Windows**; stell dort das Layout ein, das auf den Tasten steht (z. B. Französisch bei AZERTY).
@@ -311,7 +343,29 @@ ist – in dem Fenster, das den Fokus hat, egal auf welchem Monitor.
 * Ein Touchpad an der Tastatur wird noch nicht unterstützt.
 * Eine Taste tut nichts? Steht in `usbcd.log` „Taste … ist unbekannt“, bitte die Nummer melden.
 
-**Webcam:** Mit *Kamera des Tablets als Webcam* erscheint in Windows 11 die Kamera „USBCD Tablet Webcam“. Du
+### Bildschirm-Einstellungen auf dem Tablet
+
+Solange die App offen ist, steht eine stille Benachrichtigung in der
+Benachrichtigungsleiste des Tablets und zeigt Auflösung, Skalierung und Helligkeit. Im Vollbild ist sie nicht zu sehen:
+vom oberen Rand herunterwischen und *Bildschirm dieses Geräts einstellen* antippen. Die Einstellungen öffnen sich neben dem
+Bild, das weiterläuft; daneben tippen oder „Zurück“ schließt sie.
+* **Lage:** *Dieses Gerät* dorthin ziehen, wo es neben den Bildschirmen steht – wie in den Windows-Anzeigeeinstellungen.
+* **Auflösung und Skalierung:** Erst *Anwenden* ändert etwas, *Verwerfen* nimmt die Auswahl zurück. Nach einer neuen
+  Auflösung oder Skalierung fragt das Tablet *Diese Anzeige behalten?* – ohne Antwort kommt nach 15 Sekunden die
+  vorherige zurück.
+* **Helligkeit** wirkt sofort.
+* **Immer so beibehalten** (standardmäßig an): Windows merkt sich die Anordnung für jede Kombination von
+  Bildschirmen getrennt. Mit *Anwenden* speichert USBCD sie dagegen für dieses Tablet und stellt sie wieder her, sobald Windows sie
+  ändert – auch nach einer Änderung in den Windows-Anzeigeeinstellungen. Die Lage ist relativ zu einem Nachbarbildschirm
+  gespeichert. Ist der nicht angeschlossen, zählt dieselbe Seite des Hauptbildschirms; ist die Stelle belegt, rückt das
+  Tablet weiter nach außen. Andere Bildschirme werden nie verschoben. Schalter aus = Windows entscheidet wieder.
+* Solange Windows spiegelt, lässt sich nichts ändern. Ist das Tablet der Hauptbildschirm, steht seine Lage fest.
+* Ab Android 13 fragt das Tablet einmal, ob USBCD Benachrichtigungen zeigen darf. Abgelehnt? Tablet-Einstellungen →
+  Apps → USBCD → Benachrichtigungen.
+
+### Webcam
+
+Mit *Kamera des Tablets als Webcam* erscheint in Windows 11 die Kamera „USBCD Tablet Webcam“. Du
 wählst sie in der jeweiligen App selbst aus (Teams, Discord, Zoom, Browser, Windows-Kamera-App) – USBCD macht sie nie
 zur Standardkamera.
 * Welche Kamera: die Frontkamera, außer du wählst unter *Kamera für die Webcam* eine andere (erscheint nur, wenn das
@@ -332,6 +386,9 @@ deine Fenster bleiben also, wo sie sind. Ist am Tablet eine Displaysperre einger
 direkt über dem Sperrbildschirm.
 
 ## Updates
+
+**Mit USBCD-Plus diese Prüfung ausschalten:** Sie folgt dem ursprünglichen Projekt, dessen Versionen die Ergänzungen
+dieses Forks fehlen (siehe [oben](#usbcd-plus-was-dieser-fork-ergänzt)).
 
 USBCD sieht kurz nach dem Start und danach einmal täglich im GitHub-Projekt nach, ob es eine neue Version gibt.
 Wenn ja, erscheint eine Benachrichtigung mit **Jetzt aktualisieren**, **Was ist neu?** (öffnet die Release-Seite mit allen Änderungen) und
@@ -516,7 +573,7 @@ Tablet-App** – das Skript warnt dann. Die Tablet-App lässt sich auch direkt �
 ## Aufbau
 
 ```
-docs/       Animationen für diese README
+docs/       Animationen und Bildschirmfotos für diese README
 android/    Android-Studio-Projekt (Kotlin, keine Fremdbibliotheken in der App)
             MainActivity (Verbindung, Helligkeit), LoadingScreen (Ladebildschirm), LoaderState,
             Knot, KnotView, LoaderViews (Lade-Animation), Fonts, DisplayInfo, StreamServer,
