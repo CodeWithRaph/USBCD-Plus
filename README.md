@@ -30,6 +30,50 @@ the tablet monitor again.
 
 Language: English, German or French – setup, Windows program and tablet app follow the respective system language.
 
+## USBCD-Plus: what this fork adds
+
+USBCD-Plus is a personal fork of [USBCD](https://github.com/samuelgoestomars2607/USBCD) by Samuel E. Ramirez, based on version 0.6.29.
+It differs from the original project in three ways:
+
+* **A screen setup that stays.** Windows remembers a separate arrangement for each combination of screens, so the tablet
+  can move when other screens are connected. Here, resolution, scale and position are stored for the tablet and restored
+  whenever Windows changes them. Everything is set on the tablet, brightness included, from a notification that is there
+  while the app is open. See [Screen settings on the tablet](#screen-settings-on-the-tablet).
+* **The tablet's physical keyboard.** What you type on a keyboard attached to the tablet goes to Windows. See
+  [Keyboard](#keyboard).
+* **French.** The Windows program, tablet app, setup and [user guide](README.fr.md) are available in French, in addition
+  to English and German.
+
+<p align="center">
+  <img src="docs/usbcd-screen-settings-en.png" width="420" alt="The panel “This device’s screen”: map of the screens, resolution, scale, brightness and the switch Always keep this setup">
+</p>
+
+*The settings panel, rendered by the app's own code at the size of the reference tablet (simulated Android, example
+screens).*
+
+### Reference tablet
+
+The additions in this fork are designed for the **Lenovo Idea Tab 11"** and its keyboard:
+
+| | Lenovo Idea Tab 11" |
+|---|---|
+| Model | TB336FU (Wi-Fi version) |
+| Display | 11", 2560 × 1600 (16:10), 90 Hz |
+| Chip | MediaTek Dimensity 6300 |
+| System | Android 15 or newer |
+| USB | USB-C, USB 2.0 |
+| Keyboard | Lenovo Folio Keyboard for Idea Tab, connected through 3 pogo pins |
+
+Source: [Lenovo's specifications](https://psref.lenovo.com/syspool/Sys/PDF/Lenovo_Tablets/Idea_Tab/Idea_Tab_Spec.pdf).
+Other tablets with Android 8.0 or newer are still supported.
+
+**Test status:** the code builds and the automatic tests pass, but the additions have not been tried yet on the real
+tablet connected to a Windows PC. That is why it is not listed under [Tested tablets](#tested-tablets).
+
+> **Updates:** the automatic check follows the original project. Installing one of its versions would replace USBCD-Plus
+> and its additions. Turn off *Check for updates automatically* in the menu and get new versions from
+> [this fork's releases](../../releases).
+
 ## Requirements
 
 * Windows 11 (64-bit). Linux support is planned, but there is no date yet.
@@ -260,7 +304,9 @@ USBCD runs as an **icon in the notification area** (possibly under ^). Click it 
   <img src="docs/usbcd-pen.gif" width="100%" alt="The S Pen on the tablet: pressure-sensitive line, side button click opens the right-click menu, eraser while the button is held">
 </p>
 
-**Touch and S Pen:** the pen arrives in Windows as a real pen – with pressure, hover (the cursor follows the pen
+### Touch and S Pen
+
+The pen arrives in Windows as a real pen – with pressure, hover (the cursor follows the pen
 without clicking), side button and, if the pen reports it, tilt. This works in every program that uses
 Windows pen input ("Windows Ink"), e.g. Affinity, Krita, Photoshop, OneNote, browsers. Fingers tap, drag and scroll
 like on a touch screen. If your palm rests on the screen while drawing, fingers are ignored until shortly after the
@@ -274,7 +320,9 @@ pen is lifted.
 * Samsung opens "Air Command" when the S Pen button is pressed while hovering. If the button should only act in
   Windows, turn that off under *Settings → Advanced features → S Pen → Air Command*.
 
-**Keyboard:** a keyboard attached to the tablet (folio with pogo pins, Bluetooth) types in Windows while the picture is
+### Keyboard
+
+A keyboard attached to the tablet (folio with pogo pins, Bluetooth) types in Windows while the picture is
 showing – in the window that has the focus, on any monitor.
 * USBCD sends the position of the key, like a PC keyboard. Which character appears is decided by the **Windows** keyboard
   layout, so set Windows to the layout printed on the keys (e.g. French for AZERTY).
@@ -284,7 +332,9 @@ showing – in the window that has the focus, on any monitor.
 * A touchpad on the keyboard is not supported yet.
 * A key does nothing? If `usbcd.log` says "Taste … ist unbekannt", please report the number.
 
-**Screen settings on the tablet:** while the app is open, a silent notification stays in the tablet's notification
+### Screen settings on the tablet
+
+While the app is open, a silent notification stays in the tablet's notification
 shade and shows the current resolution, scale and brightness. It is hidden in full screen: swipe down from the top edge
 and tap *Adjust this device's screen*. The settings open next to the picture, which keeps running; tap beside them or go
 back to close them.
@@ -302,7 +352,9 @@ back to close them.
 * Android 13 or newer asks once whether USBCD may show notifications. If you declined: tablet settings → Apps →
   USBCD → Notifications.
 
-**Webcam:** with *Tablet camera as webcam*, Windows 11 gets the camera “USBCD Tablet Webcam”. You pick it yourself
+### Webcam
+
+With *Tablet camera as webcam*, Windows 11 gets the camera “USBCD Tablet Webcam”. You pick it yourself
 in each app (Teams, Discord, Zoom, browser, Windows Camera app) – USBCD never makes it the default camera.
 * Which camera: the front camera, unless you choose another one under *Camera for the webcam* (only shown if the
   tablet has more than one). USBCD remembers the choice per tablet. Infrared, depth and black-and-white cameras are
@@ -321,6 +373,9 @@ wakes up or is unlocked. Picture and sound keep running meanwhile; the tablet mo
 windows stay where they are. If the tablet has a screen lock, USBCD still appears directly above the lock screen.
 
 ## Updates
+
+**With USBCD-Plus, turn this check off:** it follows the original project, whose versions lack this fork's additions
+(see [above](#usbcd-plus-what-this-fork-adds)).
 
 Shortly after starting and then once a day, USBCD checks the GitHub project for a new version. If there is one, a
 notification offers **Update now**, **What's new?** (opens the release page with all changes) and **Skip version**.
@@ -504,7 +559,7 @@ tablet app** – the script shows a warning. You can also install the tablet app
 ## Project structure
 
 ```
-docs/       Animations used in this README
+docs/       Animations and screenshots used in this README
 android/    Android Studio project (Kotlin, no third-party libraries in the app)
             MainActivity (connection, brightness), LoadingScreen (loading screen), LoaderState,
             Knot, KnotView, LoaderViews (loading animation), Fonts, DisplayInfo, StreamServer,
