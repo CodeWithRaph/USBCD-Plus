@@ -67,4 +67,10 @@ jobs:
       TAG: ${{ github.ref_name }}
     steps:
       - run: gh run download "$GITHUB_RUN_ID" --name USBCD-Setup --dir dist
-      - run: gh release create "$TAG" dist/* --verify-tag --title "USBCD-Plus ${TAG#v}" --generate-notes
+      - name: Dateien anhängen (Release bei Bedarf anlegen)
+        run: |
+          # Auf der GitHub-Seite angelegt: Release und Text gibt es schon, nur die Dateien fehlen
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "USBCD-Plus ${TAG#v}" --generate-notes
+          fi
+          gh release upload "$TAG" dist/* --clobber
