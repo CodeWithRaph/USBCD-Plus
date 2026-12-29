@@ -339,6 +339,8 @@ pub fn text(en: &str) -> Option<&'static str> {
             "Virtual Display Driver introuvable dans le Gestionnaire de périphériques – relancer l'installation d'USBCD",
         "Tablet keyboard" =>
             "Clavier de la tablette",
+        "Same mouse speed on the tablet as on the PC screen" =>
+            "Même vitesse de souris sur la tablette que sur l'écran du PC",
         _ => return None,
     })
 }

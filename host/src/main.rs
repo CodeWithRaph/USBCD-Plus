@@ -20,6 +20,7 @@ mod ladder;
 mod log;
 mod nal;
 mod pcinfo;
+mod pointer;
 mod notify;
 mod process;
 mod proto;
@@ -245,6 +246,7 @@ fn single_instance() -> bool {
 
 /// Einmalige Vorbereitung beim Start (dauert je nach System einige Sekunden).
 fn prepare(cfg: &Config) {
+    pointer::recover();
     log!("adb: {} | ffmpeg: {}", cfg.adb_exe, cfg.ffmpeg_exe);
     match video::check_ffmpeg(&cfg.ffmpeg_exe) {
         Ok(true) => {}
