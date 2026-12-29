@@ -267,6 +267,7 @@ USBCD läuft als **Symbol im Infobereich der Taskleiste** (ggf. unter ^). Klick 
 | Ton zum Tablet übertragen | Ton-Übertragung ein/aus |
 | Touch und Stift am Tablet | Finger und S Pen bedienen Windows auf dem Tablet-Monitor (Standard: an) |
 | Tastatur des Tablets | eine Tastatur am Tablet schreibt in Windows (Standard: an) – siehe unten |
+| Maus auf dem Tablet so schnell wie auf dem PC-Bildschirm | gleicht die kleineren Pixel des Tablets aus (Standard: an) – siehe unten |
 | Stiftdruck | Weich (wenig Kraft nötig) · Linear (Standard) · Hart (feiner bei leichtem Druck) |
 | Seitentaste des Stifts | Rechtsklick (Standard, auch per Klick in der Luft) · Radierer, solange gedrückt |
 | Info-Anzeige auf dem Tablet | Bilder/s, Datenrate, Dekodierzeit und USB-Laufzeit oben links (Standard: aus) |
@@ -303,6 +304,12 @@ USBCD läuft als **Symbol im Infobereich der Taskleiste** (ggf. unter ^). Klick 
 * **Autostart:** USBCD startet über die Aufgabenplanung direkt bei der Anmeldung. Windows bremst normale
   Autostart-Programme sonst um rund 10 Sekunden aus. Ein- und ausschalten im Menü; in *Task-Manager → Autostart*
   taucht USBCD deshalb nicht auf. Klappt die Aufgabe nicht, nimmt USBCD den üblichen Autostart-Eintrag.
+* **Mausgeschwindigkeit:** Die Pixel eines Tablets sind viel kleiner als die eines Monitors, die Maus wirkt dort deshalb
+  langsamer. Solange der Zeiger auf dem Tablet-Monitor ist, passt USBCD die Zeigergeschwindigkeit so an, dass er
+  dieselbe Strecke zurücklegt wie auf dem Hauptbildschirm, und stellt danach deine Einstellung wieder her. In Windows
+  wird nichts gespeichert. Beide Bildschirme müssen ihre echte Größe melden.
+* **Anpassung des Hintergrundbilds:** Passt die in Windows gewählte Anpassung (Gestreckt, Angepasst, Zentriert,
+  Nebeneinander) nur auf die anderen Bildschirme, stellt USBCD auf *Ausfüllen*, sofern sich dort nichts ändert.
 * **Hintergrundbild:** Windows verliert beim Hinzufügen/Entfernen virtueller Monitore gern das Hintergrundbild
   (schwarzer Desktop). USBCD merkt sich vorher das Bild jedes Bildschirms und setzt es danach wieder; der
   Tablet-Monitor bekommt das Bild des Hauptbildschirms. Diashow, Windows-Blickpunkt und einfarbige Hintergründe
@@ -430,6 +437,7 @@ Wenn ja, erscheint eine Benachrichtigung mit **Jetzt aktualisieren**, **Was ist 
 | `screen` | – | je Tablet unter `[devices.….screen]`: Auflösung, Skalierung und Lage (eingestellt auf dem Tablet, Vorrang vor `display_position`); `locked = false` oder Abschnitt löschen = Windows entscheidet |
 | `tablet_input` | `true` | Touch und S Pen steuern Windows (auch im Menü) |
 | `tablet_keyboard` | `true` | Tastatur des Tablets schreibt in Windows (auch im Menü) |
+| `match_mouse_speed` | `true` | Maus auf dem Tablet so schnell wie auf dem Hauptbildschirm (auch im Menü) |
 | `pen_pressure` | `"linear"` | Druckkurve des S Pen: `soft` / `linear` / `hard` (auch im Menü) |
 | `pen_button` | `"right_click"` | Seitentaste des S Pen: `right_click` / `eraser` (auch im Menü) |
 | `show_stats` | `false` | Info-Anzeige auf dem Tablet (auch im Menü) |

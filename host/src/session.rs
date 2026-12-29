@@ -425,6 +425,8 @@ fn run_inner(cfg: &Config, adb: &Adb, serial: &str, launch: bool) -> Result<()> 
     let _layout = LayoutWatcher::start(vd.clone());
     // Voreinstellung vom Tablet durchsetzen, wenn Windows den Monitor anders anordnet
     let _keeper = crate::screen::Keeper::start(serial, vd.clone(), (w, h, hz));
+    // Maus auf dem kleineren Tablet-Monitor nicht langsamer als auf dem Hauptbildschirm
+    let _pointer = crate::pointer::Matcher::start(vd.clone(), size);
     // Touch/Stift vom Tablet annehmen, Laufzeit messen
     let _input = InputReader::start(&sock, vd.clone(), (hello.width, hello.height))?;
     // Tablet-Display mit dem PC-Bildschirm aus- und einschalten
@@ -1636,8 +1638,12 @@ impl LayoutWatcher {
                 // Auflösung in Windows geändert → Übertragung auf die neue Größe umstellen
                 if last == Some(p) {
                     let now = (p.width, p.height);
-                    if size.is_some_and(|s| s != now) && !crate::screen::take_resized(now) {
-                        crate::state::request_reconnect();
+                    if size.is_some_and(|s| s != now) {
+                        // Hintergrundbild an die neue Größe anpassen
+                        crate::wallpaper::restore_later();
+                        if !crate::screen::take_resized(now) {
+                            crate::state::request_reconnect();
+                        }
                     }
                     size = Some(now);
                 }

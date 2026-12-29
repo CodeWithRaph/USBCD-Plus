@@ -260,6 +260,7 @@ USBCD runs as an **icon in the notification area** (possibly under ^). Click it 
 | Send sound to tablet | sound transmission on/off |
 | Touch and pen on the tablet | fingers and S Pen operate Windows on the tablet monitor (default: on) |
 | Tablet keyboard | a keyboard attached to the tablet types in Windows (default: on) – see below |
+| Same mouse speed on the tablet as on the PC screen | makes up for the tablet's smaller pixels (default: on) – see below |
 | Pen pressure | Soft (little force needed) · Linear (default) · Firm (finer at light pressure) |
 | Pen side button | Right-click (default, also by clicking in the air) · Eraser while held |
 | Info overlay on the tablet | frames/s, data rate, decode time and USB round trip at the top left (default: off) |
@@ -296,6 +297,11 @@ USBCD runs as an **icon in the notification area** (possibly under ^). Click it 
 * **Autostart:** USBCD starts via Task Scheduler right at sign-in. Windows otherwise holds back regular startup
   apps by about 10 seconds. Turn it on and off in the menu; that's why USBCD doesn't show up under
   *Task Manager → Startup apps*. If the task can't be created, USBCD uses the usual startup entry.
+* **Mouse speed:** a tablet's pixels are much smaller than a desktop monitor's, so the mouse feels slower there. While
+  the pointer is on the tablet monitor, USBCD adjusts the Windows pointer speed so that it covers the same distance as on
+  the main screen, then puts your setting back. Nothing is saved in Windows. Both screens must report their real size.
+* **Wallpaper fit:** if the fit chosen in Windows (Stretch, Fit, Center, Tile) only suits the other screens, USBCD
+  switches to *Fill*, provided nothing changes on them.
 * **Wallpaper:** Windows often loses the wallpaper when virtual monitors are added or removed (black desktop). USBCD
   remembers each screen's picture beforehand and sets it again afterwards; the tablet monitor gets the main screen's
   picture. Slideshows, Windows Spotlight and solid-colour backgrounds are left alone.
@@ -418,6 +424,7 @@ shows the changes of the installed version.
 | `screen` | – | per tablet under `[devices.….screen]`: resolution, scale and position (set on the tablet, takes precedence over `display_position`); `locked = false` or deleting the section = Windows decides |
 | `tablet_input` | `true` | touch and S Pen control Windows (also in the menu) |
 | `tablet_keyboard` | `true` | the tablet's keyboard types in Windows (also in the menu) |
+| `match_mouse_speed` | `true` | same mouse speed on the tablet as on the main screen (also in the menu) |
 | `pen_pressure` | `"linear"` | pressure curve of the S Pen: `soft` / `linear` / `hard` (also in the menu) |
 | `pen_button` | `"right_click"` | S Pen side button: `right_click` / `eraser` (also in the menu) |
 | `show_stats` | `false` | info overlay on the tablet (also in the menu) |

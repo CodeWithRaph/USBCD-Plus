@@ -231,6 +231,7 @@ const ID_UPDCHECK: usize = 58;
 const ID_SUPPORT: usize = 59;
 const SUPPORT_URL: &str = "https://buymeacoffee.com/unusual_paper97";
 const ID_KEYBOARD: usize = 90;
+const ID_MOUSE: usize = 91;
 const ID_DEV_BASE: usize = 100; // 100.. → Geräte im Untermenü
 const ID_DEV_NONE: usize = 99;
 const COPYDATA_URI: usize = 0x5553_4244; // "USBD"
@@ -527,6 +528,15 @@ unsafe fn show_menu(hwnd: HWND) {
         check(cfg.tablet_keyboard),
         ID_KEYBOARD,
         tr("Tastatur des Tablets", "Tablet keyboard"),
+    );
+    append(
+        m,
+        check(cfg.match_mouse_speed),
+        ID_MOUSE,
+        tr(
+            "Maus auf dem Tablet so schnell wie auf dem PC-Bildschirm",
+            "Same mouse speed on the tablet as on the PC screen",
+        ),
     );
     append(
         m,
@@ -847,6 +857,7 @@ fn handle_setting(id: usize) -> bool {
             update(|c| c.tablet_keyboard = !c.tablet_keyboard);
             crate::state::mark_settings_dirty();
         }
+        ID_MOUSE => update(|c| c.match_mouse_speed = !c.match_mouse_speed),
         ID_STATS => {
             update(|c| c.show_stats = !c.show_stats);
             crate::state::mark_settings_dirty();

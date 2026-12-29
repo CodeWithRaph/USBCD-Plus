@@ -107,6 +107,8 @@ pub struct Config {
     pub tablet_input: bool,
     /// Tastatur des Tablets (Folio, Bluetooth) schreibt in Windows
     pub tablet_keyboard: bool,
+    /// Maus auf dem Tablet-Monitor so schnell wie auf dem Hauptbildschirm (siehe pointer.rs)
+    pub match_mouse_speed: bool,
     /// Druckkurve des S Pen: "soft" (weich – wenig Kraft nötig) | "linear" | "hard" (hart)
     pub pen_pressure: crate::input::PenPressure,
     /// Seitentaste des S Pen: "right_click" (Rechtsklick, auch per Klick in der Luft) |
@@ -219,6 +221,7 @@ impl Default for Config {
             display_position: None,
             tablet_input: true,
             tablet_keyboard: true,
+            match_mouse_speed: true,
             pen_pressure: Default::default(),
             pen_button: Default::default(),
             show_stats: false,

@@ -117,6 +117,7 @@ USBCD est une **icône dans la zone de notification** (parfois sous ^). Un clic 
 | Envoyer le son vers la tablette | transmission du son activée ou non |
 | Tactile et stylet sur la tablette | les doigts et le stylet commandent Windows (activé par défaut) |
 | Clavier de la tablette | un clavier branché à la tablette écrit dans Windows (activé par défaut), voir plus bas |
+| Même vitesse de souris sur la tablette que sur l'écran du PC | compense les pixels plus petits de la tablette (activé par défaut), voir plus bas |
 | Pression du stylet | Douce · Linéaire (par défaut) · Ferme |
 | Bouton latéral du stylet | Clic droit (par défaut) · Gomme tant qu'elle est enfoncée |
 | Afficher les infos techniques sur la tablette | images/s, débit, temps de décodage et aller-retour USB (désactivé par défaut) |
@@ -142,6 +143,13 @@ USBCD est une **icône dans la zone de notification** (parfois sous ^). Un clic 
 * Pour un appareil autorisé, l'application s'ouvre dès le branchement.
 * Si vous fermez l'application, elle reste fermée ; reprenez avec *Afficher sur la tablette*.
 * Les coupures USB brèves sont rattrapées en 2 s environ, l'écran reste en place.
+* **Vitesse de la souris :** les pixels d'une tablette sont bien plus petits que ceux d'un écran de bureau, la souris y
+  paraît donc plus lente. Tant que le pointeur est sur la tablette, USBCD adapte la vitesse de Windows pour qu'il parcoure
+  la même distance que sur l'écran principal, puis rend votre réglage. Rien n'est enregistré dans Windows. Il faut que
+  les deux écrans indiquent leur taille réelle.
+* **Fond d'écran :** la tablette reçoit l'image de l'écran principal, remise en place après un changement de résolution.
+  Si l'ajustement choisi dans Windows (Étirer, Ajuster, Centrer, Mosaïque) ne convient qu'aux autres écrans, USBCD
+  choisit *Remplir*, à condition que rien ne change sur eux.
 * **Démarrage automatique :** il passe par le Planificateur de tâches, USBCD n'apparaît donc pas dans *Gestionnaire des
   tâches → Applications de démarrage*.
 
@@ -222,6 +230,7 @@ sont conservés.
 | `screen` | – | pour chaque tablette, sous `[devices.….screen]` : résolution, échelle et position réglées sur la tablette, prioritaires sur `display_position` ; `locked = false` ou section supprimée = Windows décide |
 | `tablet_input` | `true` | le tactile et le stylet commandent Windows |
 | `tablet_keyboard` | `true` | le clavier de la tablette écrit dans Windows |
+| `match_mouse_speed` | `true` | même vitesse de souris sur la tablette que sur l'écran principal |
 | `pen_pressure` | `"linear"` | courbe de pression : `soft` / `linear` / `hard` |
 | `pen_button` | `"right_click"` | bouton latéral : `right_click` / `eraser` |
 | `show_stats` | `false` | infos techniques sur la tablette |
