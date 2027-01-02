@@ -14,6 +14,8 @@
 //!   vdd-off                         virtuellen Monitor ausschalten
 //!   speaker-prepare <0|1> [name]    Tablet-Lautsprecher benennen, Mehrkanal-Variante
 //!                                   und ggf. „CABLE Output“ ausblenden
+//!   tablet-reset <seriennummer>     USB-Gerät dieses Tablets neu starten (nur Geräte mit
+//!                                   adb-Schnittstelle), wenn adb keine Antwort mehr bekommt
 //!
 //! Die Leitung `\\.\pipe\USBCD-Helper` ist nur lokal erreichbar; der Dienst nimmt nur
 //! Aufträge von der installierten USBCD.exe an, und USBCD prüft umgekehrt, dass am
@@ -85,6 +87,7 @@ pub enum Cmd {
     },
     VddOff,
     Speaker { hide_output: bool, name: String },
+    TabletReset { serial: String },
 }
 
 pub fn valid_name(n: &str) -> bool {
@@ -174,6 +177,10 @@ pub fn parse(line: &str) -> Result<Cmd, String> {
                 name: name.to_string(),
             })
         }
+        "tablet-reset" if crate::notify::valid_serial(rest) => Ok(Cmd::TabletReset {
+            serial: rest.to_string(),
+        }),
+        "tablet-reset" => Err("ungültige Seriennummer".into()),
         _ => Err("unbekannter Befehl".into()),
     }
 }
@@ -210,6 +217,11 @@ fn execute(cmd: Cmd) -> Result<String> {
         }
         Cmd::VddOff => crate::vdd::disable().map(|_| String::new()),
         Cmd::Speaker { hide_output, name } => crate::audio::prepare_system(&name, hide_output),
+        Cmd::TabletReset { serial } => {
+            crate::rescue::restart(&serial)?;
+            crate::log!("Tablet {serial}: USB-Gerät neu gestartet");
+            Ok(String::new())
+        }
     }
 }
 
@@ -413,6 +425,10 @@ pub fn vdd_on(
 
 pub fn vdd_off() -> Result<()> {
     call("vdd-off").map(|_| ())
+}
+
+pub fn tablet_reset(serial: &str) -> Result<()> {
+    call(&format!("tablet-reset {serial}")).map(|_| ())
 }
 
 pub fn speaker_prepare(hide_output: bool, name: &str) -> Result<String> {
@@ -851,6 +867,15 @@ mod tests {
         assert!(parse("speaker-prepare 1 a'b").is_err());
         assert!(parse("speaker-prepare 1 a$(x)").is_err());
         assert!(parse("speaker-prepare 2 x").is_err());
+        assert_eq!(
+            parse("tablet-reset TAB0123456X"),
+            Ok(Cmd::TabletReset {
+                serial: "TAB0123456X".into()
+            })
+        );
+        assert!(parse("tablet-reset").is_err());
+        assert!(parse("tablet-reset A B").is_err());
+        assert!(parse(r"tablet-reset USB\ROOT_HUB30\4").is_err());
         assert!(parse(&"x".repeat(600)).is_err());
     }
 

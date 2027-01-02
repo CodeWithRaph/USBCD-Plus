@@ -255,6 +255,9 @@ Diagnostic** réunit les informations utiles dans `diagnose.txt`.
   d'exécution*).
 * **« Avertissement de sécurité : une autre application… se fait passer pour USBCD » :** vérifier qu'il n'y a pas
   d'application inconnue sur la tablette, puis la redémarrer.
+* **La tablette se déconnecte alors que le câble est branché et le débogage USB activé :** la liaison adb s'est figée.
+  USBCD-Plus le détecte et redémarre tout seul la connexion USB de la tablette (3 essais). Si la notification « La
+  tablette ne répond plus » s'affiche, rebrancher le câble, puis redémarrer la tablette.
 * **Pas d'image, ou elle s'arrête :** essayer menu → *Qualité de l'image → Économique*. Pour forcer l'encodage logiciel,
   mettre `encoder = "software"` dans `usbcd.toml`.
 * **L'écran n'apparaît pas :** Gestionnaire de périphériques → *Cartes graphiques* doit contenir « Virtual Display

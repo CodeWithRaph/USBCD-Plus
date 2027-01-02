@@ -91,6 +91,10 @@ pub fn text(en: &str) -> Option<&'static str> {
             "Aucune tablette trouvée",
         "Please connect the tablet via USB-C. The first time, tap “Build number” 7 times on the tablet and turn on “USB debugging” in the developer options. Samsung: turn off “Auto Blocker” and “Turn on automatically”." =>
             "Reliez la tablette en USB-C. La première fois, touchez 7 fois «\u{a0}Numéro de build\u{a0}» (ou «\u{a0}Numéro de version\u{a0}») sur la tablette, puis activez «\u{a0}Débogage USB\u{a0}» dans les options pour les développeurs. Samsung\u{a0}: désactivez «\u{a0}Auto Blocker\u{a0}» (Blocage automatique) et sa réactivation automatique.",
+        "Tablet is not responding" =>
+            "La tablette ne répond plus",
+        "The tablet is connected but no longer responds. Please unplug the USB cable and plug it in again. If that does not help, restart the tablet. USB debugging is already on." =>
+            "La tablette est branchée mais ne répond plus. Débranchez puis rebranchez le câble USB. Si cela ne suffit pas, redémarrez la tablette. Le débogage USB est déjà activé.",
         "Tablet disconnected" =>
             "Tablette déconnectée",
         "The tablet monitor has been removed." =>

@@ -5,6 +5,7 @@
 use crate::adb::{self, Adb};
 use crate::config::{self, Config};
 use crate::i18n::tr;
+use crate::rescue::{self, Rescue, Step};
 use crate::{helper, log, notify, session, state, waiting, wallpaper};
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
@@ -211,6 +212,7 @@ pub fn run(cfg: Config) {
     let _ = adb.run(&["start-server"]);
     let mut devs: HashMap<String, Dev> = HashMap::new();
     let mut adb_error_logged = false;
+    let mut rescues: HashMap<String, Rescue> = HashMap::new();
     let mut monitor = Monitor {
         on: false,
         off_when_unplugged: cfg.disable_display_when_unplugged,
@@ -243,10 +245,15 @@ pub fn run(cfg: Config) {
                 continue;
             }
         };
-        forget_unplugged(&mut devs, &list, &mut monitor);
+        let frozen = revive_frozen(&adb, &mut rescues, &list);
+        forget_unplugged(&mut devs, &list, &frozen, &mut monitor);
 
         let launch_req = state::take_launch_request();
-        if launch_req && list.is_empty() {
+        if launch_req && list.is_empty() && rescues.keys().any(|s| rescue::plugged(s)) {
+            // steckt, aber adb bekommt keine Antwort: USB-Debugging ist an, nicht danach fragen
+            notify::reset("frozen");
+            notify_frozen();
+        } else if launch_req && list.is_empty() {
             notify::once(
                 "nolaunch",
                 tr("Kein Tablet gefunden", "No tablet found"),
@@ -267,12 +274,80 @@ pub fn run(cfg: Config) {
     monitor.off();
 }
 
+/// Zugelassene Tablets, die noch stecken, aber auf adb nicht mehr antworten: USB-Gerät neu
+/// starten. Liefert die, bei denen das noch läuft – sie gelten solange nicht als abgezogen.
+fn revive_frozen(
+    adb: &Adb,
+    rescues: &mut HashMap<String, Rescue>,
+    list: &[adb::Device],
+) -> Vec<String> {
+    let mut busy = Vec::new();
+    for (serial, known) in &config::current().devices {
+        if !known.use_as_display || !notify::valid_serial(serial) {
+            continue;
+        }
+        let adb_ok = list
+            .iter()
+            .any(|d| &d.serial == serial && d.state != "offline");
+        let step = rescues.entry(serial.clone()).or_default().step(
+            Instant::now(),
+            adb_ok,
+            || rescue::plugged(serial),
+        );
+        match step {
+            Step::Idle => {
+                if adb_ok {
+                    notify::reset("frozen");
+                }
+                continue;
+            }
+            Step::Wait => {}
+            Step::Reset => {
+                log!("Tablet {serial} steckt, antwortet aber nicht auf adb – USB-Gerät wird neu gestartet");
+                if list.iter().any(|d| &d.serial == serial) {
+                    // „offline“: adb hält das Gerät noch offen, Windows würde den Neustart
+                    // verweigern – adb erst loslassen lassen
+                    let _ = adb.run_for(&["reconnect", "offline"], QUICK);
+                    std::thread::sleep(Duration::from_millis(300));
+                }
+                if let Err(e) = helper::tablet_reset(serial) {
+                    log!("USB-Gerät neu starten: {e:#}");
+                }
+            }
+            Step::GiveUp => {
+                notify_frozen();
+                continue;
+            }
+        }
+        busy.push(serial.clone());
+    }
+    busy
+}
+
+fn notify_frozen() {
+    notify::once(
+        "frozen",
+        tr("Tablet antwortet nicht", "Tablet is not responding"),
+        tr(
+            "Das Tablet ist angeschlossen, antwortet aber nicht mehr. Bitte das USB-Kabel ab- und wieder anstecken. Hilft das nicht, das Tablet neu starten. USB-Debugging ist bereits eingeschaltet.",
+            "The tablet is connected but no longer responds. Please unplug the USB cable and plug it in again. If that does not help, restart the tablet. USB debugging is already on.",
+        ),
+        Duration::from_secs(600),
+    );
+}
+
 /// Abgezogene Tablets vergessen, Monitor aus, Meldungen wieder erlauben.
-fn forget_unplugged(devs: &mut HashMap<String, Dev>, list: &[adb::Device], monitor: &mut Monitor) {
+/// `frozen`: werden gerade wiederbelebt und bleiben deshalb gemerkt.
+fn forget_unplugged(
+    devs: &mut HashMap<String, Dev>,
+    list: &[adb::Device],
+    frozen: &[String],
+    monitor: &mut Monitor,
+) {
     // abgezogene Tablets
     let gone: Vec<String> = devs
         .keys()
-        .filter(|s| !list.iter().any(|d| &d.serial == *s))
+        .filter(|s| !list.iter().any(|d| &d.serial == *s) && !frozen.contains(s))
         .cloned()
         .collect();
     for s in gone {
