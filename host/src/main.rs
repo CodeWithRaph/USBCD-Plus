@@ -24,6 +24,7 @@ mod pointer;
 mod notify;
 mod process;
 mod proto;
+mod rescue;
 mod screen;
 mod session;
 mod state;
